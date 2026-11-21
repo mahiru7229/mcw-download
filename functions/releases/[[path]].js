@@ -1,12 +1,27 @@
 /**
  * Cloudflare Pages Function: /releases/*
- * High-Speed Edge Cache Proxy & Dynamic Release Manifest Sync for MCW Launcher
+ * Edge Cache Proxy & Dynamic Release Manifest Sync for MCW Launcher (Rust Primary + Python Legacy)
  */
 
-const GITHUB_REPO = 'mahiru7229/mcw-launcher';
-const CORE_GITHUB_REPO = 'mahiru7229/mcw-launcher-core';
-const GITHUB_RELEASES_API = `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=15`;
-const USER_AGENT = 'MCW-Launcher-CDN-Proxy/1.8.4 (+https://mcwlauncher.pages.dev)';
+const EDITIONS = {
+  rust: {
+    id: 'rust',
+    repo: 'mahiru7229/mcw-launcher-rust',
+    cdnPrefix: '/releases/rust',
+    staticPath: '/releases/rust-manifest.json',
+    namePrefix: 'MCW Launcher: Rust Edition',
+  },
+  python: {
+    id: 'python',
+    repo: 'mahiru7229/mcw-launcher',
+    coreRepo: 'mahiru7229/mcw-launcher-core',
+    cdnPrefix: '/releases',
+    staticPath: '/releases/manifest.json',
+    namePrefix: 'MCW Launcher',
+  },
+};
+
+const USER_AGENT = 'MCW-Launcher-CDN-Proxy/2.0 (+https://mcwlauncher.pages.dev)';
 
 function isNewer(tagA, tagB) {
   if (!tagA) return false;
@@ -42,7 +57,7 @@ function extractSha256(asset, fallbackSha256) {
   return undefined;
 }
 
-function normalizeGitHubRelease(release, origin, staticByTag) {
+function normalizeGitHubRelease(release, origin, staticByTag, cfg) {
   const tag = String(release?.tag_name || '').trim();
   const staticEntry = staticByTag.get(tag);
   const staticAssetSha = new Map();
@@ -58,8 +73,10 @@ function normalizeGitHubRelease(release, origin, staticByTag) {
     ? release.assets
         .filter((a) => a && a.name)
         .map((a) => {
-          const cdnUrl = `${origin}/releases/${tag}/${a.name}`;
-          const ghUrl = a.browser_download_url || `https://github.com/${GITHUB_REPO}/releases/download/${tag}/${encodeURIComponent(a.name)}`;
+          const cdnUrl = `${origin}${cfg.cdnPrefix}/${tag}/${a.name}`;
+          const ghUrl =
+            a.browser_download_url ||
+            `https://github.com/${cfg.repo}/releases/download/${tag}/${encodeURIComponent(a.name)}`;
           const sha256 = extractSha256(a, staticAssetSha.get(a.name));
           const normalizedAsset = {
             name: a.name,
@@ -75,12 +92,13 @@ function normalizeGitHubRelease(release, origin, staticByTag) {
     : [];
 
   const bodyText = String(release?.body || release?.notes || staticEntry?.notes || '').trim();
+  const rawName = String(release?.name || '').trim();
   return {
     tag_name: tag,
-    name: release?.name || staticEntry?.name || `MCW Launcher ${tag}`,
+    name: rawName || staticEntry?.name || `${cfg.namePrefix} ${tag}`,
     notes: bodyText,
     body: bodyText,
-    html_url: release?.html_url || `https://github.com/${GITHUB_REPO}/releases/tag/${tag}`,
+    html_url: release?.html_url || `https://github.com/${cfg.repo}/releases/tag/${tag}`,
     published_at: release?.published_at || staticEntry?.published_at || new Date().toISOString(),
     prerelease: Boolean(release?.prerelease),
     draft: Boolean(release?.draft),
@@ -88,52 +106,41 @@ function normalizeGitHubRelease(release, origin, staticByTag) {
   };
 }
 
-async function handleManifestRequest(context) {
-  const { request, next } = context;
-  const url = new URL(request.url);
-  const origin = url.origin;
-  const forceRefresh = url.searchParams.get('refresh') === '1';
-
-  const cache = caches.default;
-  const cacheKeyUrl = new URL('/releases/manifest.json', origin);
-  const cacheKey = new Request(cacheKeyUrl.toString(), { method: 'GET' });
-
-  if (!forceRefresh && request.method === 'GET') {
-    const cached = await cache.match(cacheKey);
-    if (cached) {
-      const hit = new Response(cached.body, cached);
-      hit.headers.set('X-MCW-CDN-Cache', 'HIT');
-      hit.headers.set('X-MCW-Edge-Colo', request.cf?.colo || 'UNKNOWN');
-      return hit;
-    }
-  }
-
-  // Load static manifest.json as baseline / fallback
-  let staticData = null;
+async function fetchStaticJson(context, origin, path) {
   try {
-    const staticRes = await next();
-    if (staticRes && staticRes.status === 200) {
-      staticData = await staticRes.clone().json();
+    if (context.env?.ASSETS?.fetch) {
+      const assetRes = await context.env.ASSETS.fetch(new Request(new URL(path, origin).toString()));
+      if (assetRes && assetRes.status === 200) {
+        return await assetRes.json();
+      }
+    } else if (new URL(context.request.url).pathname === path) {
+      const nextRes = await context.next();
+      if (nextRes && nextRes.status === 200) {
+        return await nextRes.clone().json();
+      }
     }
   } catch (_) {
-    staticData = null;
+    // Fallback cleanly when static asset lookup is unavailable
   }
+  return null;
+}
 
+async function buildEditionReleases(context, origin, cfg) {
+  const staticData = await fetchStaticJson(context, origin, cfg.staticPath);
   const staticReleases = Array.isArray(staticData?.releases)
     ? staticData.releases.filter((r) => r && r.tag_name && !r.draft)
     : [];
   const staticByTag = new Map(staticReleases.map((r) => [r.tag_name, r]));
 
-  let mergedByTag = new Map(staticByTag);
+  const mergedByTag = new Map(staticByTag);
   let manifestSource = 'static-fallback';
 
-  // Fetch live releases from GitHub API
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 4500);
-    const ghRes = await fetch(GITHUB_RELEASES_API, {
+    const ghRes = await fetch(`https://api.github.com/repos/${cfg.repo}/releases?per_page=15`, {
       headers: {
-        'Accept': 'application/vnd.github+json',
+        Accept: 'application/vnd.github+json',
         'User-Agent': USER_AGENT,
       },
       signal: controller.signal,
@@ -145,7 +152,7 @@ async function handleManifestRequest(context) {
       if (Array.isArray(ghList) && ghList.length > 0) {
         for (const ghRelease of ghList) {
           if (!ghRelease || ghRelease.draft || !ghRelease.tag_name) continue;
-          const normalized = normalizeGitHubRelease(ghRelease, origin, staticByTag);
+          const normalized = normalizeGitHubRelease(ghRelease, origin, staticByTag, cfg);
           if (normalized.assets.length > 0) {
             mergedByTag.set(normalized.tag_name, normalized);
           }
@@ -161,11 +168,42 @@ async function handleManifestRequest(context) {
     .filter((r) => r && r.tag_name && !r.draft)
     .sort((a, b) => (isNewer(a.tag_name, b.tag_name) ? -1 : isNewer(b.tag_name, a.tag_name) ? 1 : 0));
 
+  return {
+    releases: sortedReleases,
+    manifestSource,
+    updatedAt: sortedReleases[0]?.published_at || staticData?.updated_at || new Date().toISOString(),
+  };
+}
+
+async function handleEditionManifest(context, cfg) {
+  const { request } = context;
+  const url = new URL(request.url);
+  const origin = url.origin;
+  const forceRefresh = url.searchParams.get('refresh') === '1';
+
+  const cache = caches.default;
+  const cachePath = `${cfg.cdnPrefix}/manifest.json`;
+  const cacheKey = new Request(new URL(cachePath, origin).toString(), { method: 'GET' });
+
+  if (!forceRefresh && request.method === 'GET') {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const hit = new Response(cached.body, cached);
+      hit.headers.set('X-MCW-CDN-Cache', 'HIT');
+      hit.headers.set('X-MCW-Edge-Colo', request.cf?.colo || 'UNKNOWN');
+      return hit;
+    }
+  }
+
+  const { releases, manifestSource, updatedAt } = await buildEditionReleases(context, origin, cfg);
+
   const payload = {
     schema_version: 1,
     service: 'mcw-releases-network',
-    updated_at: sortedReleases[0]?.published_at || staticData?.updated_at || new Date().toISOString(),
-    releases: sortedReleases,
+    edition: cfg.id,
+    repository: cfg.repo,
+    updated_at: updatedAt,
+    releases,
   };
 
   const headers = new Headers({
@@ -183,91 +221,92 @@ async function handleManifestRequest(context) {
     headers,
   });
 
-  if (request.method === 'GET' && sortedReleases.length > 0) {
+  if (request.method === 'GET' && releases.length > 0) {
     context.waitUntil(cache.put(cacheKey, response.clone()));
   }
 
   return response;
 }
 
-export async function onRequest(context) {
-  const { request, params, next } = context;
+async function handleCatalogRequest(context) {
+  const { request } = context;
+  const url = new URL(request.url);
+  const origin = url.origin;
+  const forceRefresh = url.searchParams.get('refresh') === '1';
 
-  if (request.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-        'Access-Control-Allow-Headers': 'Range, Accept, Content-Type',
-        'Access-Control-Max-Age': '86400',
-      },
-    });
-  }
+  const cache = caches.default;
+  const cacheKey = new Request(new URL('/releases/catalog.json', origin).toString(), { method: 'GET' });
 
-  const pathSegments = params.path || [];
-
-  // Normalize path segments (strip leading 'download' if present)
-  let cleanSegments = [...pathSegments];
-  if (cleanSegments[0]?.toLowerCase() === 'download') {
-    cleanSegments.shift();
-  }
-
-  // Dynamic Edge-Synced Manifest for /releases/manifest.json
-  if (cleanSegments.length === 1 && cleanSegments[0].toLowerCase() === 'manifest.json') {
-    return handleManifestRequest(context);
-  }
-
-  // Other static JSON files in public/releases/
-  if (cleanSegments.length === 1 && cleanSegments[0].endsWith('.json')) {
-    const response = await next();
-    if (response.status === 200) {
-      const newHeaders = new Headers(response.headers);
-      newHeaders.set('Access-Control-Allow-Origin', '*');
-      newHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=30');
-      return new Response(response.body, {
-        status: response.status,
-        headers: newHeaders,
-      });
+  if (!forceRefresh && request.method === 'GET') {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const hit = new Response(cached.body, cached);
+      hit.headers.set('X-MCW-CDN-Cache', 'HIT');
+      hit.headers.set('X-MCW-Edge-Colo', request.cf?.colo || 'UNKNOWN');
+      return hit;
     }
   }
 
-  if (cleanSegments.length < 2) {
-    return new Response(
-      JSON.stringify(
-        {
-          error: 'Invalid release path format',
-          expected: '/releases/<tag>/<filename>',
-          example: '/releases/v1.8.4/MCW-Launcher-v1.8.4-windows-x64.zip',
-        },
-        null,
-        2
-      ),
-      {
-        status: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-      }
-    );
+  const [rustData, pythonData] = await Promise.all([
+    buildEditionReleases(context, origin, EDITIONS.rust),
+    buildEditionReleases(context, origin, EDITIONS.python),
+  ]);
+
+  const payload = {
+    schema_version: 2,
+    service: 'mcw-releases-network',
+    primary_edition: 'rust',
+    updated_at: rustData.updatedAt || pythonData.updatedAt || new Date().toISOString(),
+    editions: {
+      rust: {
+        repo: EDITIONS.rust.repo,
+        releases: rustData.releases,
+      },
+      python: {
+        repo: EDITIONS.python.repo,
+        releases: pythonData.releases,
+      },
+    },
+  };
+
+  const headers = new Headers({
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=60',
+    'X-MCW-CDN-Cache': 'MISS',
+    'X-MCW-Manifest-Source': `${rustData.manifestSource}+${pythonData.manifestSource}`,
+    'X-MCW-Edge-Colo': request.cf?.colo || 'UNKNOWN',
+  });
+
+  const response = new Response(JSON.stringify(payload, null, 2), {
+    status: 200,
+    headers,
+  });
+
+  if (request.method === 'GET' && (rustData.releases.length > 0 || pythonData.releases.length > 0)) {
+    context.waitUntil(cache.put(cacheKey, response.clone()));
   }
 
-  const tag = cleanSegments[0];
-  const filenameSegments = cleanSegments.slice(1);
+  return response;
+}
+
+async function proxyReleaseAsset(context, cfg, tag, filenameSegments) {
+  const { request } = context;
   const filename = filenameSegments.join('/');
   const safeBasename = filenameSegments[filenameSegments.length - 1].replace(/["\r\n]/g, '_');
 
-  // Route to the appropriate GitHub repository
-  let repo = GITHUB_REPO;
-  if (filename.toLowerCase().includes('mcw_core') || filename.toLowerCase().includes('mcw-core')) {
-    repo = CORE_GITHUB_REPO;
+  let repo = cfg.repo;
+  if (
+    cfg.coreRepo &&
+    (filename.toLowerCase().includes('mcw_core') || filename.toLowerCase().includes('mcw-core'))
+  ) {
+    repo = cfg.coreRepo;
   }
 
   const encodedPath = filenameSegments.map((s) => encodeURIComponent(s)).join('/');
   const upstreamUrl = `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${encodedPath}`;
 
-  // Cache configuration
   const cache = caches.default;
   const cacheKeyUrl = new URL(request.url);
   cacheKeyUrl.search = '';
@@ -276,7 +315,6 @@ export async function onRequest(context) {
   const isRangeRequest = request.headers.has('range');
   const isGetRequest = request.method === 'GET';
 
-  // Try serving from edge cache for non-range GET requests first
   if (!isRangeRequest && isGetRequest) {
     const cachedResponse = await cache.match(cacheKey);
     if (cachedResponse) {
@@ -287,14 +325,12 @@ export async function onRequest(context) {
     }
   }
 
-  // Forward request upstream to GitHub Releases
   const upstreamHeaders = {
     'User-Agent': USER_AGENT,
-    'Accept': '*/*',
+    Accept: '*/*',
   };
-
   if (isRangeRequest) {
-    upstreamHeaders['Range'] = request.headers.get('range');
+    upstreamHeaders.Range = request.headers.get('range');
   }
 
   try {
@@ -328,17 +364,17 @@ export async function onRequest(context) {
       );
     }
 
-    // Build optimized headers for client
     const headers = new Headers(upstreamResponse.headers);
     headers.set('Access-Control-Allow-Origin', '*');
-    headers.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Disposition');
+    headers.set(
+      'Access-Control-Expose-Headers',
+      'Content-Length, Content-Range, Accept-Ranges, Content-Disposition'
+    );
     headers.set('Accept-Ranges', 'bytes');
     headers.set('Content-Disposition', `attachment; filename="${safeBasename}"`);
     headers.set('X-MCW-CDN-Cache', 'MISS');
     headers.set('X-MCW-Edge-Colo', request.cf?.colo || 'UNKNOWN');
     headers.set('X-MCW-Upstream-Repo', repo);
-
-    // Releases are immutable once published -> Cache for 30 days
     headers.set('Cache-Control', 'public, max-age=2592000, s-maxage=2592000, immutable');
 
     const clientResponse = new Response(upstreamResponse.body, {
@@ -347,7 +383,6 @@ export async function onRequest(context) {
       headers,
     });
 
-    // Cache complete 200 GET responses asynchronously in edge cache
     if (!isRangeRequest && isGetRequest && upstreamResponse.status === 200) {
       context.waitUntil(cache.put(cacheKey, clientResponse.clone()));
     }
@@ -373,4 +408,85 @@ export async function onRequest(context) {
       }
     );
   }
+}
+
+export async function onRequest(context) {
+  const { request, params, next } = context;
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Range, Accept, Content-Type',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+
+  const pathSegments = params.path || [];
+  let cleanSegments = [...pathSegments];
+  if (cleanSegments[0]?.toLowerCase() === 'download') {
+    cleanSegments.shift();
+  }
+
+  // Unified Rust + Python release catalog
+  if (cleanSegments.length === 1 && cleanSegments[0].toLowerCase() === 'catalog.json') {
+    return handleCatalogRequest(context);
+  }
+
+  // Rust Edition routes (/releases/rust/manifest.json and /releases/rust/:tag/:filename)
+  if (cleanSegments[0]?.toLowerCase() === 'rust') {
+    const rustSub = cleanSegments.slice(1);
+    if (rustSub.length === 1 && rustSub[0].toLowerCase() === 'manifest.json') {
+      return handleEditionManifest(context, EDITIONS.rust);
+    }
+    if (rustSub.length >= 2) {
+      return proxyReleaseAsset(context, EDITIONS.rust, rustSub[0], rustSub.slice(1));
+    }
+  }
+
+  // Dynamic Edge-Synced Manifest for Python (/releases/manifest.json)
+  if (cleanSegments.length === 1 && cleanSegments[0].toLowerCase() === 'manifest.json') {
+    return handleEditionManifest(context, EDITIONS.python);
+  }
+
+  // Direct static JSON files in public/releases/ (e.g., /releases/rust-manifest.json)
+  if (cleanSegments.length === 1 && cleanSegments[0].endsWith('.json')) {
+    const response = await next();
+    if (response.status === 200) {
+      const newHeaders = new Headers(response.headers);
+      newHeaders.set('Access-Control-Allow-Origin', '*');
+      newHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=30');
+      return new Response(response.body, {
+        status: response.status,
+        headers: newHeaders,
+      });
+    }
+  }
+
+  if (cleanSegments.length < 2) {
+    return new Response(
+      JSON.stringify(
+        {
+          error: 'Invalid release path format',
+          expected_rust: '/releases/rust/<tag>/<filename>',
+          expected_python: '/releases/<tag>/<filename>',
+          catalog: '/releases/catalog.json',
+        },
+        null,
+        2
+      ),
+      {
+        status: 400,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+      }
+    );
+  }
+
+  return proxyReleaseAsset(context, EDITIONS.python, cleanSegments[0], cleanSegments.slice(1));
 }

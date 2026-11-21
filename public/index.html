@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MCW Edge CDN — Cụm Tải Tốc Độ Cao</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>MCW Edge CDN - Release Distribution</title>
+  <link rel="icon" type="image/png" href="/mcw_launcher.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -12,19 +12,17 @@
       theme: {
         extend: {
           colors: {
-            base: {
-              950: '#090B12',
-              900: '#0d111b',
-              850: '#121723',
-              800: '#181F30',
-              700: '#232c44',
+            surface: {
+              canvas: '#000000',
+              panel: '#0D1117',
+              elevated: '#161B22',
+              border: '#21262D',
             },
-            sky: {
-              purple: '#8B8FF8',
-              cyan: '#72D8FF',
-              pink: '#F0A7D8',
-              emerald: '#6FE59C',
-              amber: '#FCD34D',
+            brand: {
+              violet: '#7C3AED',
+              violetSoft: '#8B5CF6',
+              emerald: '#10B981',
+              amber: '#F59E0B',
             }
           },
           fontFamily: {
@@ -37,310 +35,293 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      background-color: #090B12;
-      color: #F1F5F9;
+      background-color: #000000;
+      color: #E6EDF3;
     }
-    .glass-panel {
-      background: rgba(18, 23, 35, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .mcw-panel {
+      background-color: #0D1117;
+      border: 1px solid #21262D;
     }
-    .glass-panel-hover {
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    .mcw-card {
+      background-color: #161B22;
+      border: 1px solid #21262D;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
     }
-    .glass-panel-hover:hover {
-      background: rgba(24, 31, 48, 0.85);
-      border-color: rgba(114, 216, 255, 0.3);
-      box-shadow: 0 12px 35px -10px rgba(114, 216, 255, 0.12);
-      transform: translateY(-2px);
-    }
-    .text-gradient-sky {
-      background: linear-gradient(135deg, #72D8FF 0%, #8B8FF8 50%, #F0A7D8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .cyber-grid {
-      background-size: 32px 32px;
-      background-image: 
-        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    .mcw-card:hover {
+      border-color: #7C3AED;
     }
   </style>
 </head>
-<body class="bg-base-950 text-slate-100 antialiased selection:bg-sky-cyan/30 selection:text-sky-cyan min-h-screen cyber-grid flex flex-col justify-between font-sans">
+<body class="bg-surface-canvas text-slate-100 antialiased min-h-screen flex flex-col justify-between font-sans selection:bg-brand-violet/30 selection:text-white">
 
-  <!-- Header -->
-  <header class="border-b border-white/10 bg-base-950/85 backdrop-blur-md sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+  <header class="border-b border-surface-border bg-black/95 sticky top-0 z-50 backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-cyan via-sky-purple to-sky-pink p-[1.5px] shadow-[0_0_20px_rgba(114,216,255,0.3)]">
-          <div class="w-full h-full bg-base-900 rounded-[10px] flex items-center justify-center font-mono font-black text-xs text-sky-cyan">
-            CDN
-          </div>
-        </div>
-        <div>
-          <span class="font-extrabold text-sm text-white tracking-wider font-sans">MCW EDGE CDN</span>
-          <span class="text-[10px] font-mono text-sky-cyan block">MÁY CHỦ PHÂN PHỐI FILE CLOUDFLARE EDGE</span>
+        <img src="/mcw_launcher.png" alt="MCW Launcher" class="w-8 h-8 rounded-lg border border-surface-border bg-surface-panel p-0.5 object-contain" />
+        <div class="leading-tight">
+          <span class="font-bold text-sm text-white">MCW Edge CDN</span>
+          <span class="text-[11px] font-mono text-slate-400 block">Cloudflare Distribution Hub</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <div id="edge-pill" class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full mcw-panel text-xs font-mono text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-brand-emerald"></span>
+          <span id="edge-status-inline">Checking edge...</span>
+        </div>
         <a
           href="https://mcwlauncher.pages.dev"
-          class="px-4 py-2 rounded-xl bg-base-900/80 hover:bg-base-800 border border-white/10 text-xs font-mono text-slate-300 hover:text-white transition-all flex items-center gap-1.5"
+          class="px-3.5 py-1.5 rounded-lg mcw-card text-xs font-medium text-slate-200 hover:text-white flex items-center gap-1.5"
         >
-          <span>←</span>
-          <span>Trang Chủ Launcher</span>
+          <span>Trang chủ</span>
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-12 flex-grow space-y-10">
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 flex-grow space-y-8">
 
-    <!-- Hero Card with Connection Status -->
-    <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 shadow-[0_0_50px_rgba(114,216,255,0.08)] relative overflow-hidden">
-      <div class="absolute -right-16 -top-16 w-64 h-64 bg-sky-purple/10 blur-[100px] pointer-events-none rounded-full"></div>
-      <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-sky-cyan/10 blur-[100px] pointer-events-none rounded-full"></div>
+    <section class="mcw-panel rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2.5 max-w-xl">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-brand-violet/15 border border-brand-violet/40 text-violet-300 text-[11px] font-mono font-semibold">
+          <span>RUST EDITION (PRIMARY) + PYTHON LEGACY</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          MCW Launcher Edge Download Hub
+        </h1>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          Phân phối trực tiếp gói cài đặt qua mạng Cloudflare Edge kèm mirror GitHub và SHA-256. Ưu tiên bản Rust Edition (~10 MB, RAM nhẹ); bản Python cũ vẫn được duy trì ở mục phụ bên dưới.
+        </p>
+      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-        <div class="lg:col-span-7 space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-emerald/10 border border-sky-emerald/30 text-sky-emerald text-xs font-mono font-bold">
-            <span class="w-2 h-2 rounded-full bg-sky-emerald animate-ping"></span>
-            <span>EDGE NETWORK // ONLINE</span>
+      <div class="md:w-72 shrink-0 rounded-xl bg-black border border-surface-border p-4 font-mono text-xs space-y-2">
+        <div class="flex items-center justify-between pb-2 border-b border-surface-border text-slate-400">
+          <span>EDGE TELEMETRY</span>
+          <span id="ping-badge" class="px-2 py-0.5 rounded bg-brand-emerald/15 text-brand-emerald font-semibold text-[10px]">ONLINE</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Edge PoP:</span>
+          <span id="node-colo" class="text-slate-100 font-semibold">Cloudflare</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Latency:</span>
+          <span id="node-latency" class="text-brand-emerald font-semibold">-- ms</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Catalog:</span>
+          <span id="release-sync-status" class="text-violet-300">Syncing...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary: Rust Edition -->
+    <section class="mcw-panel rounded-2xl p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">MCW Launcher: Rust Edition</h2>
+            <span class="px-2 py-0.5 rounded-full bg-brand-emerald/15 border border-brand-emerald/30 text-brand-emerald text-[11px] font-mono font-semibold">Khuyên dùng</span>
           </div>
-
-          <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-sans">
-            Cụm Máy Chủ Tải File <span class="text-gradient-sky">MCW Launcher</span>
-          </h1>
-
-          <p class="text-slate-300 text-sm leading-relaxed max-w-xl font-sans">
-            Hạ tầng phân phối Cloudflare Edge giúp tối ưu tốc độ tải các bản phát hành chính thức từ GitHub Releases và các gói cập nhật Hotfix.
+          <p id="rust-meta-text" class="text-xs text-slate-400 mt-1">
+            Native Rust (egui/eframe) - RAM ~60-70 MB, không cần Python runtime.
           </p>
         </div>
 
-        <!-- Connection Status Widget -->
-        <div class="lg:col-span-5 bg-base-950/90 rounded-2xl p-5 border border-white/10 font-mono text-xs space-y-3 shadow-inner">
-          <div class="flex items-center justify-between pb-2 border-b border-white/10 text-slate-400">
-            <span>TRẠNG THÁI KẾT NỐI</span>
-            <span id="ping-badge" class="px-2 py-0.5 rounded bg-sky-emerald/20 text-sky-emerald font-bold text-[10px]">Đang kiểm tra...</span>
-          </div>
+        <div class="flex items-center gap-1 p-1 rounded-xl bg-black border border-surface-border font-mono text-xs self-start">
+          <button
+            id="rust-tab-stable"
+            onclick="switchRustChannel('stable')"
+            class="px-3 py-1.5 rounded-lg font-semibold transition-colors bg-brand-violet text-white"
+          >
+            Stable
+          </button>
+          <button
+            id="rust-tab-pre"
+            style="display: none;"
+            onclick="switchRustChannel('pre')"
+            class="px-3 py-1.5 rounded-lg font-medium transition-colors text-slate-400 hover:text-white"
+          >
+            RC / Beta
+          </button>
+        </div>
+      </div>
 
-          <div class="space-y-2">
-            <div class="flex justify-between">
-              <span class="text-slate-400">Điểm Node:</span>
-              <span id="node-colo" class="text-sky-cyan font-bold">Cloudflare Edge</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="mcw-card rounded-xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono text-violet-300 font-semibold">WINDOWS X64 - PORTABLE ZIP</span>
+              <span id="rust-win-tag" class="text-[11px] font-mono px-2 py-0.5 rounded bg-black border border-surface-border text-slate-300">...</span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">Độ Trễ Phản Hồi:</span>
-              <span id="node-latency" class="text-sky-emerald font-bold">-- ms</span>
+            <h3 class="font-bold text-white text-base">Windows 10 / 11 (x64)</h3>
+            <p id="rust-win-file" class="text-xs font-mono text-slate-400 truncate">Loading manifest...</p>
+          </div>
+          <div class="space-y-2 pt-3 border-t border-surface-border">
+            <a
+              id="rust-win-cdn"
+              href="https://github.com/mahiru7229/mcw-launcher-rust/releases"
+              class="w-full py-2.5 px-4 rounded-lg bg-brand-violet hover:bg-brand-violetSoft text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+            >
+              <span id="rust-win-btn">Tải qua Edge CDN</span>
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                id="rust-win-gh"
+                href="https://github.com/mahiru7229/mcw-launcher-rust/releases"
+                target="_blank"
+                rel="noreferrer"
+                class="py-1.5 px-3 rounded-lg bg-black border border-surface-border hover:border-slate-500 text-center text-xs font-mono text-slate-300 hover:text-white transition-colors"
+              >
+                GitHub Mirror
+              </a>
+              <a
+                id="rust-win-sha"
+                href="#"
+                class="py-1.5 px-3 rounded-lg bg-black border border-surface-border hover:border-slate-500 text-center text-xs font-mono text-slate-300 hover:text-white transition-colors"
+              >
+                SHA256SUMS.txt
+              </a>
             </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">Kênh Cập Nhật:</span>
-              <span id="release-sync-status" class="text-slate-200">Đang đồng bộ GitHub...</span>
+          </div>
+        </div>
+
+        <div class="mcw-card rounded-xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono text-violet-300 font-semibold">LINUX X64 - TAR.GZ</span>
+              <span id="rust-linux-tag" class="text-[11px] font-mono px-2 py-0.5 rounded bg-black border border-surface-border text-slate-300">...</span>
+            </div>
+            <h3 class="font-bold text-white text-base">Linux x64 (Ubuntu / Arch / Fedora)</h3>
+            <p id="rust-linux-file" class="text-xs font-mono text-slate-400 truncate">Loading manifest...</p>
+          </div>
+          <div class="space-y-2 pt-3 border-t border-surface-border">
+            <a
+              id="rust-linux-cdn"
+              href="https://github.com/mahiru7229/mcw-launcher-rust/releases"
+              class="w-full py-2.5 px-4 rounded-lg bg-brand-violet hover:bg-brand-violetSoft text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+            >
+              <span id="rust-linux-btn">Tải qua Edge CDN</span>
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                id="rust-linux-gh"
+                href="https://github.com/mahiru7229/mcw-launcher-rust/releases"
+                target="_blank"
+                rel="noreferrer"
+                class="py-1.5 px-3 rounded-lg bg-black border border-surface-border hover:border-slate-500 text-center text-xs font-mono text-slate-300 hover:text-white transition-colors"
+              >
+                GitHub Mirror
+              </a>
+              <a
+                id="rust-linux-sha"
+                href="#"
+                class="py-1.5 px-3 rounded-lg bg-black border border-surface-border hover:border-slate-500 text-center text-xs font-mono text-slate-300 hover:text-white transition-colors"
+              >
+                SHA256SUMS.txt
+              </a>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Active Releases Grid (Auto-updated from CDN & GitHub Releases) -->
-    <div class="space-y-5">
+    <!-- Secondary: Python Legacy (Optional) -->
+    <section class="mcw-panel rounded-2xl p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold text-white flex items-center gap-2 font-sans">
-            <span>📥</span>
-            <span id="release-section-title">Bản Phát Hành Ổn Định</span>
-          </h2>
-          <span class="text-xs font-mono text-slate-400" id="release-meta-text">Bản chính thức khuyên dùng cho mọi người chơi Minecraft</span>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-200">MCW Launcher (Python Edition - Legacy)</h2>
+            <span class="px-2 py-0.5 rounded bg-surface-elevated border border-surface-border text-slate-400 text-[10px] font-mono">Tùy chọn phụ</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Phiên bản PySide6 cũ dành cho người dùng muốn giữ launcher cũ hoặc tải hotfix legacy.
+          </p>
         </div>
-        
-        <!-- Channel Selector (Stable vs Beta) -->
-        <div id="channel-tabs" class="flex items-center gap-1.5 p-1 rounded-xl bg-base-950 border border-white/10 font-mono text-xs">
-          <button
-            id="tab-stable"
-            onclick="switchChannel('stable')"
-            class="px-3 py-1.5 rounded-lg font-bold transition-all bg-sky-emerald/20 text-sky-emerald border border-sky-emerald/30 shadow-sm"
-          >
-            ✦ Bản Ổn Định
-          </button>
-          <button
-            id="tab-beta"
-            style="display: none;"
-            onclick="switchChannel('beta')"
-            class="px-3 py-1.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white"
-          >
-            🧪 Bản Beta
-          </button>
-        </div>
+
+        <button
+          id="toggle-python-btn"
+          onclick="togglePythonPanel()"
+          class="px-3 py-1.5 rounded-lg mcw-card text-xs font-mono text-slate-300 hover:text-white self-start"
+        >
+          Mở danh sách Python
+        </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Windows Archive (ZIP) -->
-        <div class="glass-panel glass-panel-hover rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span id="win-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-cyan/15 text-sky-cyan font-bold">WINDOWS X64 // PORTABLE ZIP</span>
-              <span id="win-tag-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-300">...</span>
+      <div id="python-panel-body" style="display: none;" class="space-y-4 pt-3 border-t border-surface-border">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-black border border-surface-border p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-200">Windows x64 (.zip) <span id="py-win-tag" class="font-mono text-slate-400"></span></div>
+              <div id="py-win-file" class="text-[11px] font-mono text-slate-500 truncate">Checking...</div>
             </div>
-            <h3 class="font-bold text-white text-base font-sans">Bản Windows x64 (.zip)</h3>
-            <p id="win-filename" class="text-xs text-slate-400 font-mono truncate">Đang kiểm tra tệp...</p>
-            <p id="win-desc" class="text-xs text-slate-300 font-sans leading-relaxed">Tệp nén chạy ngay, không cần cài đặt. Tương thích Windows 10 & 11.</p>
+            <div class="flex items-center gap-2 shrink-0">
+              <a id="py-win-cdn" href="https://github.com/mahiru7229/mcw-launcher/releases" class="px-3 py-1.5 rounded-lg mcw-card text-xs font-semibold text-white">CDN</a>
+              <a id="py-win-gh" href="https://github.com/mahiru7229/mcw-launcher/releases" target="_blank" rel="noreferrer" class="px-2.5 py-1.5 rounded-lg bg-surface-panel border border-surface-border text-xs font-mono text-slate-300 hover:text-white">GH</a>
+            </div>
           </div>
-          <div id="win-loading-box" class="py-8 flex flex-col items-center justify-center gap-2 text-xs font-mono text-slate-400">
-            <div class="w-4 h-4 border-2 border-sky-cyan border-t-transparent rounded-full animate-spin"></div>
-            <span>Đang kiểm tra phiên bản mới...</span>
-          </div>
-          <div id="win-actions" style="display: none;" class="pt-4 mt-4 border-t border-white/10 space-y-2">
-            <a
-              id="win-cdn-btn"
-              href="https://github.com/mahiru7229/mcw-launcher/releases"
-              class="w-full py-3 rounded-xl font-bold text-xs bg-gradient-to-r from-sky-cyan to-sky-purple text-base-950 flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(114,216,255,0.35)] transition-all"
-            >
-              <span id="win-btn-text">⚡ Tải Bản Ổn Định</span>
-            </a>
-            <div class="grid grid-cols-2 gap-2">
-              <a
-                id="win-github-btn"
-                href="https://github.com/mahiru7229/mcw-launcher/releases"
-                target="_blank"
-                rel="noreferrer"
-                class="py-2 px-3 rounded-xl text-center text-xs font-mono text-slate-300 hover:text-white bg-base-900 border border-white/5 transition-all block"
-              >
-                GitHub Mirror ↗
-              </a>
-              <a
-                id="win-alt-btn"
-                href="#"
-                class="py-2 px-3 rounded-xl text-center text-xs font-mono text-amber-400 hover:text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/20 transition-all flex items-center justify-center gap-1"
-              >
-                <span id="win-alt-text">🧪 Tải Beta</span>
-              </a>
+
+          <div class="rounded-xl bg-black border border-surface-border p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-200">Linux x64 (.zip) <span id="py-linux-tag" class="font-mono text-slate-400"></span></div>
+              <div id="py-linux-file" class="text-[11px] font-mono text-slate-500 truncate">Checking...</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a id="py-linux-cdn" href="https://github.com/mahiru7229/mcw-launcher/releases" class="px-3 py-1.5 rounded-lg mcw-card text-xs font-semibold text-white">CDN</a>
+              <a id="py-linux-gh" href="https://github.com/mahiru7229/mcw-launcher/releases" target="_blank" rel="noreferrer" class="px-2.5 py-1.5 rounded-lg bg-surface-panel border border-surface-border text-xs font-mono text-slate-300 hover:text-white">GH</a>
             </div>
           </div>
         </div>
 
-        <!-- Linux Archive (ZIP) -->
-        <div class="glass-panel glass-panel-hover rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span id="linux-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-purple/15 text-sky-purple font-bold">LINUX X64 // PORTABLE ZIP</span>
-              <span id="linux-tag-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-300">...</span>
-            </div>
-            <h3 class="font-bold text-white text-base font-sans">Bản Linux x64 (.zip)</h3>
-            <p id="linux-filename" class="text-xs text-slate-400 font-mono truncate">Đang kiểm tra tệp...</p>
-            <p id="linux-desc" class="text-xs text-slate-300 font-sans leading-relaxed">Tệp thực thi độc lập cho Ubuntu, Debian, Fedora, Arch Linux (glibc 2.35+).</p>
+        <div class="rounded-xl bg-black border border-surface-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+          <div>
+            <span id="hotfix-status" class="text-brand-emerald">Hotfix channel: checking...</span>
+            <span id="hotfix-target" class="text-slate-400 block mt-0.5"></span>
           </div>
-          <div id="linux-loading-box" class="py-8 flex flex-col items-center justify-center gap-2 text-xs font-mono text-slate-400">
-            <div class="w-4 h-4 border-2 border-sky-purple border-t-transparent rounded-full animate-spin"></div>
-            <span>Đang kiểm tra phiên bản mới...</span>
-          </div>
-          <div id="linux-actions" style="display: none;" class="pt-4 mt-4 border-t border-white/10 space-y-2">
-            <a
-              id="linux-cdn-btn"
-              href="https://github.com/mahiru7229/mcw-launcher/releases"
-              class="w-full py-3 rounded-xl font-bold text-xs bg-gradient-to-r from-sky-purple to-sky-pink text-base-950 flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(240,167,216,0.35)] transition-all"
-            >
-              <span id="linux-btn-text">⚡ Tải Bản Ổn Định</span>
-            </a>
-            <div class="grid grid-cols-2 gap-2">
-              <a
-                id="linux-github-btn"
-                href="https://github.com/mahiru7229/mcw-launcher/releases"
-                target="_blank"
-                rel="noreferrer"
-                class="py-2 px-3 rounded-xl text-center text-xs font-mono text-slate-300 hover:text-white bg-base-900 border border-white/5 transition-all block"
-              >
-                GitHub Mirror ↗
-              </a>
-              <a
-                id="linux-alt-btn"
-                href="#"
-                class="py-2 px-3 rounded-xl text-center text-xs font-mono text-amber-400 hover:text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/20 transition-all flex items-center justify-center gap-1"
-              >
-                <span id="linux-alt-text">🧪 Tải Beta</span>
-              </a>
-            </div>
+          <div class="flex items-center gap-2">
+            <a id="hotfix-download-btn" style="display: none;" href="/hotfixes/manifest.json" class="px-3 py-1.5 rounded-lg mcw-card text-slate-200">Download patch</a>
+            <a href="/hotfixes/manifest.json" target="_blank" class="px-3 py-1.5 rounded-lg mcw-card text-slate-300">manifest.json</a>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Hotfix Channel Section (Dynamically loaded from manifest.json) -->
-    <div id="hotfix-section" class="glass-panel rounded-2xl p-6 border border-white/10 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
-        <div>
-          <div class="inline-flex items-center gap-2 text-xs font-mono font-bold text-sky-emerald">
-            <span>✦ KÊNH CẬP NHẬT HOTFIX EDGE</span>
-          </div>
-          <h3 id="hotfix-title" class="text-lg font-bold text-white font-sans mt-0.5">Bản Vá Vi Mô Trực Tuyến</h3>
+    <!-- Endpoints -->
+    <section class="mcw-panel rounded-2xl p-5 space-y-3 font-mono text-xs">
+      <h3 class="font-bold text-slate-400 uppercase tracking-wider text-[11px]">API Routes</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-slate-300">
+        <div class="rounded-lg bg-black border border-surface-border px-3 py-2">
+          <span class="text-brand-emerald font-bold">GET</span> /releases/catalog.json
+          <span class="text-slate-500 block mt-0.5">Unified Rust + Python manifest</span>
         </div>
-        <div class="flex items-center gap-2">
-          <a
-            id="hotfix-download-btn"
-            href="/hotfixes/manifest.json"
-            class="px-3 py-1.5 rounded-lg bg-sky-emerald/15 border border-sky-emerald/30 text-sky-emerald hover:text-white text-xs font-mono flex items-center gap-1.5 transition-all"
-          >
-            <span id="hotfix-btn-text">Tải patch</span>
-            <span>↓</span>
-          </a>
-          <a
-            href="/hotfixes/manifest.json"
-            target="_blank"
-            class="px-3 py-1.5 rounded-lg bg-base-900 border border-white/10 text-slate-300 hover:text-white text-xs font-mono flex items-center gap-1.5 transition-all"
-          >
-            <span>manifest.json</span>
-            <span>→</span>
-          </a>
+        <div class="rounded-lg bg-black border border-surface-border px-3 py-2">
+          <span class="text-violet-400 font-bold">GET</span> /releases/rust/manifest.json
+          <span class="text-slate-500 block mt-0.5">Rust Edition live GitHub sync</span>
+        </div>
+        <div class="rounded-lg bg-black border border-surface-border px-3 py-2">
+          <span class="text-violet-400 font-bold">GET</span> /releases/rust/:tag/:file
+          <span class="text-slate-500 block mt-0.5">Rust binary edge proxy (Range + 30d cache)</span>
+        </div>
+        <div class="rounded-lg bg-black border border-surface-border px-3 py-2">
+          <span class="text-slate-400 font-bold">GET</span> /releases/:tag/:file
+          <span class="text-slate-500 block mt-0.5">Python legacy asset proxy + /releases/manifest.json</span>
+        </div>
+        <div class="rounded-lg bg-black border border-surface-border px-3 py-2">
+          <span class="text-slate-400 font-bold">GET</span> /hotfixes/manifest.json
+          <span class="text-slate-500 block mt-0.5">Python hotfix feed</span>
+        </div>
+        <div class="rounded-lg bg-black border border-surface-border px-3 py-2">
+          <span class="text-brand-emerald font-bold">GET</span> /health
+          <span class="text-slate-500 block mt-0.5">Edge PoP telemetry</span>
         </div>
       </div>
-
-      <p id="hotfix-description" class="text-xs text-slate-300 leading-relaxed font-sans">
-        Cơ chế phân phối cho phép Launcher tự động áp dụng các bản vá logic gọn nhẹ trực tiếp qua Cloudflare Edge.
-      </p>
-
-      <div class="p-3.5 rounded-xl bg-base-950/80 border border-white/10 font-mono text-xs text-slate-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-        <span id="hotfix-status" class="text-sky-emerald">✦ Trạng thái Manifest: Đang đồng bộ...</span>
-        <span id="hotfix-target" class="text-slate-400">Phiên bản áp dụng: Đang đọc...</span>
-      </div>
-    </div>
-
-    <!-- Endpoints Documentation -->
-    <div class="glass-panel rounded-2xl p-6 border border-white/10 space-y-3 font-mono text-xs">
-      <h4 class="font-bold text-white uppercase tracking-wider text-[11px] text-slate-400">DANH MỤC API ROUTE HẠ TẦNG CDN</h4>
-      <div class="space-y-2 text-slate-300">
-        <div class="flex items-center gap-3">
-          <span class="px-2 py-0.5 rounded bg-sky-emerald/20 text-sky-emerald font-bold">GET</span>
-          <span class="text-white">/releases/:tag/:filename</span>
-          <span class="text-slate-400 hidden sm:inline">— Proxy & Edge Cache tệp release từ GitHub</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="px-2 py-0.5 rounded bg-sky-cyan/20 text-sky-cyan font-bold">GET</span>
-          <span class="text-white">/releases/manifest.json</span>
-          <span class="text-slate-400 hidden sm:inline">— Kênh đồng bộ manifest phát hành tự động tại Edge</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="px-2 py-0.5 rounded bg-sky-cyan/20 text-sky-cyan font-bold">GET</span>
-          <span class="text-white">/hotfixes/manifest.json</span>
-          <span class="text-slate-400 hidden sm:inline">— Kênh định tuyến manifest hotfix tự động</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="px-2 py-0.5 rounded bg-sky-purple/20 text-sky-purple font-bold">GET</span>
-          <span class="text-white">/health</span>
-          <span class="text-slate-400 hidden sm:inline">— Kiểm tra trạng thái PoP và kết nối</span>
-        </div>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-white/10 py-6 text-center text-xs font-mono text-slate-400 bg-base-950">
-    <span>&copy; 2026 MCW Launcher Project. High Speed Edge Distribution Powered by Cloudflare.</span>
+  <footer class="border-t border-surface-border py-5 text-center text-xs font-mono text-slate-500">
+    <span>&copy; 2026 MCW Launcher Project - Cloudflare Edge Distribution</span>
   </footer>
 
   <script>
@@ -351,182 +332,6 @@
       return (bytes / 1024).toFixed(1) + ' KB';
     }
 
-    async function checkHealth() {
-      const startTime = performance.now();
-      try {
-        const res = await fetch('/health');
-        const latency = Math.round(performance.now() - startTime);
-        if (res.ok) {
-          const data = await res.json();
-          const colo = data.edge?.colo || 'Edge';
-          const city = data.edge?.city || '';
-          const country = data.edge?.country || '';
-          const location = [colo, city, country].filter(Boolean).join(' - ');
-
-          document.getElementById('node-colo').textContent = location || 'Cloudflare Edge';
-          document.getElementById('node-latency').textContent = `${latency} ms`;
-          document.getElementById('ping-badge').textContent = 'ONLINE';
-          document.getElementById('ping-badge').className = 'px-2 py-0.5 rounded bg-sky-emerald/20 text-sky-emerald font-bold text-[10px]';
-        }
-      } catch (e) {
-        document.getElementById('node-colo').textContent = 'Cloudflare Edge';
-        document.getElementById('node-latency').textContent = 'Online';
-        document.getElementById('ping-badge').textContent = 'ONLINE';
-      }
-    }
-
-    let stableRelease = null;
-    let betaRelease = null;
-    let currentChannel = 'stable';
-
-    function findPlatformZipAsset(assets, platformSuffix) {
-      if (!Array.isArray(assets)) return null;
-      const suffix = platformSuffix.toLowerCase();
-      return assets.find(a => {
-        const name = String(a?.name || '').toLowerCase();
-        return name.endsWith(suffix) && !name.includes('legacy') && !name.includes('bridge');
-      }) || null;
-    }
-
-    function resolveGitHubDownloadUrl(asset, tag, filename) {
-      if (Array.isArray(asset?.mirror_urls)) {
-        const ghMirror = asset.mirror_urls.find(u => typeof u === 'string' && u.includes('github.com/'));
-        if (ghMirror) return ghMirror;
-      }
-      if (typeof asset?.browser_download_url === 'string' && asset.browser_download_url.includes('github.com/')) {
-        return asset.browser_download_url;
-      }
-      return `https://github.com/mahiru7229/mcw-launcher/releases/download/${tag}/${filename}`;
-    }
-
-    function updateDownloadUI() {
-      const active = (currentChannel === 'beta' && betaRelease) ? betaRelease : (stableRelease || betaRelease);
-      if (!active) return;
-
-      const tag = active.tag_name || 'v1.8.4';
-      const isBeta = Boolean(active.prerelease);
-      const altRelease = isBeta ? stableRelease : betaRelease;
-
-      // Reveal buttons and hide loading placeholders
-      const winLoading = document.getElementById('win-loading-box');
-      const winActions = document.getElementById('win-actions');
-      if (winLoading) winLoading.style.display = 'none';
-      if (winActions) winActions.style.display = '';
-
-      const linuxLoading = document.getElementById('linux-loading-box');
-      const linuxActions = document.getElementById('linux-actions');
-      if (linuxLoading) linuxLoading.style.display = 'none';
-      if (linuxActions) linuxActions.style.display = '';
-
-      // Update Section Title & Subtitle
-      const titleEl = document.getElementById('release-section-title');
-      const metaEl = document.getElementById('release-meta-text');
-      if (isBeta) {
-        titleEl.textContent = `Bản Phát Hành Thử Nghiệm (${tag})`;
-        metaEl.textContent = 'Bản Beta thử nghiệm tính năng mới dành cho người dùng muốn trải nghiệm sớm';
-      } else {
-        titleEl.textContent = `Bản Phát Hành Ổn Định (${tag})`;
-        metaEl.textContent = 'Bản chính thức khuyên dùng cho mọi người chơi Minecraft';
-      }
-
-      // Update Channel Tabs styling & visibility
-      const tabStable = document.getElementById('tab-stable');
-      const tabBeta = document.getElementById('tab-beta');
-      if (tabStable && tabBeta) {
-        tabBeta.style.display = betaRelease ? '' : 'none';
-        if (isBeta) {
-          tabStable.className = 'px-3 py-1.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white';
-          tabBeta.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-amber-400/20 text-amber-400 border border-amber-400/40 shadow-sm';
-        } else {
-          tabStable.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-sky-emerald/20 text-sky-emerald border border-sky-emerald/30 shadow-sm';
-          tabBeta.className = 'px-3 py-1.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white';
-        }
-      }
-
-      // Update badges
-      document.getElementById('win-tag-badge').textContent = tag;
-      document.getElementById('linux-tag-badge').textContent = tag;
-      document.getElementById('release-sync-status').textContent = `Đã đồng bộ ${tag}`;
-
-      // Update Windows card
-      const winAsset = findPlatformZipAsset(active.assets, '-windows-x64.zip');
-      const winFallbackName = `MCW-Launcher-${tag}-windows-x64.zip`;
-      if (winAsset) {
-        document.getElementById('win-filename').textContent = winAsset.name;
-        document.getElementById('win-cdn-btn').href = `/releases/${tag}/${winAsset.name}`;
-        document.getElementById('win-github-btn').href = resolveGitHubDownloadUrl(winAsset, tag, winAsset.name);
-        const sizeStr = formatBytes(winAsset.size);
-        document.getElementById('win-btn-text').textContent = sizeStr ? `⚡ Tải ${tag} (${sizeStr})` : `⚡ Tải ${tag}`;
-      } else {
-        document.getElementById('win-filename').textContent = winFallbackName;
-        document.getElementById('win-cdn-btn').href = `/releases/${tag}/${winFallbackName}`;
-        document.getElementById('win-github-btn').href = active.html_url || `https://github.com/mahiru7229/mcw-launcher/releases/tag/${tag}`;
-        document.getElementById('win-btn-text').textContent = `⚡ Tải ${tag}`;
-      }
-
-      // Update Linux card
-      const linuxAsset = findPlatformZipAsset(active.assets, '-linux-x64.zip');
-      const linuxFallbackName = `MCW-Launcher-${tag}-linux-x64.zip`;
-      if (linuxAsset) {
-        document.getElementById('linux-filename').textContent = linuxAsset.name;
-        document.getElementById('linux-cdn-btn').href = `/releases/${tag}/${linuxAsset.name}`;
-        document.getElementById('linux-github-btn').href = resolveGitHubDownloadUrl(linuxAsset, tag, linuxAsset.name);
-        const sizeStr = formatBytes(linuxAsset.size);
-        document.getElementById('linux-btn-text').textContent = sizeStr ? `⚡ Tải ${tag} (${sizeStr})` : `⚡ Tải ${tag}`;
-      } else {
-        document.getElementById('linux-filename').textContent = linuxFallbackName;
-        document.getElementById('linux-cdn-btn').href = `/releases/${tag}/${linuxFallbackName}`;
-        document.getElementById('linux-github-btn').href = active.html_url || `https://github.com/mahiru7229/mcw-launcher/releases/tag/${tag}`;
-        document.getElementById('linux-btn-text').textContent = `⚡ Tải ${tag}`;
-      }
-
-      // Update alternate button (win-alt-btn & linux-alt-btn)
-      const winAltBtn = document.getElementById('win-alt-btn');
-      const linuxAltBtn = document.getElementById('linux-alt-btn');
-      const winAltText = document.getElementById('win-alt-text');
-      const linuxAltText = document.getElementById('linux-alt-text');
-      const winGithubBtn = document.getElementById('win-github-btn');
-      const linuxGithubBtn = document.getElementById('linux-github-btn');
-
-      if (altRelease) {
-        winAltBtn.style.display = '';
-        linuxAltBtn.style.display = '';
-        if (winGithubBtn) winGithubBtn.classList.remove('col-span-2');
-        if (linuxGithubBtn) linuxGithubBtn.classList.remove('col-span-2');
-
-        const altTag = altRelease.tag_name;
-        const altIsBeta = altRelease.prerelease;
-        const altWinAsset = findPlatformZipAsset(altRelease.assets, '-windows-x64.zip');
-        const altLinuxAsset = findPlatformZipAsset(altRelease.assets, '-linux-x64.zip');
-
-        if (altIsBeta) {
-          winAltText.textContent = `🧪 Tải Beta (${altTag})`;
-          linuxAltText.textContent = `🧪 Tải Beta (${altTag})`;
-          winAltBtn.className = 'py-2 px-3 rounded-xl text-center text-xs font-mono text-amber-400 hover:text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/20 transition-all flex items-center justify-center gap-1';
-          linuxAltBtn.className = 'py-2 px-3 rounded-xl text-center text-xs font-mono text-amber-400 hover:text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/20 transition-all flex items-center justify-center gap-1';
-        } else {
-          winAltText.textContent = `✦ Bản Ổn Định (${altTag})`;
-          linuxAltText.textContent = `✦ Bản Ổn Định (${altTag})`;
-          winAltBtn.className = 'py-2 px-3 rounded-xl text-center text-xs font-mono text-sky-emerald hover:text-sky-emerald/80 bg-sky-emerald/10 hover:bg-sky-emerald/20 border border-sky-emerald/20 transition-all flex items-center justify-center gap-1';
-          linuxAltBtn.className = 'py-2 px-3 rounded-xl text-center text-xs font-mono text-sky-emerald hover:text-sky-emerald/80 bg-sky-emerald/10 hover:bg-sky-emerald/20 border border-sky-emerald/20 transition-all flex items-center justify-center gap-1';
-        }
-
-        winAltBtn.href = altWinAsset ? `/releases/${altTag}/${altWinAsset.name}` : `/releases/${altTag}/MCW-Launcher-${altTag}-windows-x64.zip`;
-        linuxAltBtn.href = altLinuxAsset ? `/releases/${altTag}/${altLinuxAsset.name}` : `/releases/${altTag}/MCW-Launcher-${altTag}-linux-x64.zip`;
-      } else {
-        winAltBtn.style.display = 'none';
-        linuxAltBtn.style.display = 'none';
-        if (winGithubBtn) winGithubBtn.classList.add('col-span-2');
-        if (linuxGithubBtn) linuxGithubBtn.classList.add('col-span-2');
-      }
-    }
-
-    function switchChannel(channel) {
-      if (channel === 'beta' && !betaRelease) return;
-      currentChannel = channel;
-      updateDownloadUI();
-    }
-
     function isNewer(tagA, tagB) {
       if (!tagA) return false;
       if (!tagB) return true;
@@ -534,7 +339,7 @@
       const cleanB = String(tagB).replace(/^v/i, '');
       const parse = (v) => {
         const [main, ...preParts] = v.split('-');
-        const parts = (main || '').split('.').map(n => parseInt(n, 10) || 0);
+        const parts = (main || '').split('.').map((n) => parseInt(n, 10) || 0);
         return { parts, pre: preParts.join('-') || '' };
       };
       const pa = parse(cleanA);
@@ -550,68 +355,185 @@
       return pa.pre.localeCompare(pb.pre, undefined, { numeric: true }) > 0;
     }
 
-    async function loadLatestRelease() {
-      const mergedByTag = new Map();
+    function findAsset(assets, suffixes) {
+      if (!Array.isArray(assets)) return null;
+      const list = Array.isArray(suffixes) ? suffixes : [suffixes];
+      return assets.find((a) => {
+        const name = String(a?.name || '').toLowerCase();
+        return list.some((s) => name.endsWith(s)) && !name.includes('legacy') && !name.includes('bridge');
+      }) || null;
+    }
 
-      // 1. Load Cloudflare Edge CDN manifest (Edge-synced with GitHub Releases)
+    function resolveMirrorUrl(asset, ghBase, tag, filename) {
+      if (Array.isArray(asset?.mirror_urls)) {
+        const gh = asset.mirror_urls.find((u) => typeof u === 'string' && u.includes('github.com/'));
+        if (gh) return gh;
+      }
+      if (typeof asset?.browser_download_url === 'string' && asset.browser_download_url.includes('github.com/')) {
+        return asset.browser_download_url;
+      }
+      return `${ghBase}/download/${tag}/${filename}`;
+    }
+
+    let rustStable = null;
+    let rustPre = null;
+    let rustChannel = 'stable';
+
+    function switchRustChannel(ch) {
+      if (ch === 'pre' && !rustPre) return;
+      if (ch === 'stable' && !rustStable && rustPre) {
+        rustChannel = 'pre';
+      } else {
+        rustChannel = ch;
+      }
+      renderRustUI();
+    }
+
+    function togglePythonPanel() {
+      const body = document.getElementById('python-panel-body');
+      const btn = document.getElementById('toggle-python-btn');
+      const hidden = body.style.display === 'none';
+      body.style.display = hidden ? '' : 'none';
+      btn.textContent = hidden ? 'Ẩn bản Python' : 'Mở danh sách Python';
+    }
+
+    function renderRustUI() {
+      const active = (rustChannel === 'pre' && rustPre) ? rustPre : (rustStable || rustPre);
+      if (!active) return;
+
+      const tag = active.tag_name;
+      const isPre = Boolean(active.prerelease);
+      const tabStable = document.getElementById('rust-tab-stable');
+      const tabPre = document.getElementById('rust-tab-pre');
+
+      tabStable.style.display = rustStable ? '' : 'none';
+      tabPre.style.display = rustPre ? '' : 'none';
+
+      tabStable.className = !isPre
+        ? 'px-3 py-1.5 rounded-lg font-semibold transition-colors bg-brand-violet text-white'
+        : 'px-3 py-1.5 rounded-lg font-medium transition-colors text-slate-400 hover:text-white';
+      tabPre.className = isPre
+        ? 'px-3 py-1.5 rounded-lg font-semibold transition-colors bg-brand-amber/20 text-amber-300 border border-brand-amber/40'
+        : 'px-3 py-1.5 rounded-lg font-medium transition-colors text-slate-400 hover:text-white';
+
+      const ghBase = 'https://github.com/mahiru7229/mcw-launcher-rust/releases';
+      const winAsset = findAsset(active.assets, ['-windows-x64.zip']);
+      const linuxAsset = findAsset(active.assets, ['-linux-x64.tar.gz', '-linux-x64.zip']);
+      const shaAsset = findAsset(active.assets, ['sha256sums.txt']);
+
+      const winName = winAsset?.name || 'mcw-launcher-windows-x64.zip';
+      const linuxName = linuxAsset?.name || 'mcw-launcher-linux-x64.tar.gz';
+
+      document.getElementById('rust-win-tag').textContent = tag;
+      document.getElementById('rust-linux-tag').textContent = tag;
+      document.getElementById('rust-win-file').textContent = winName;
+      document.getElementById('rust-linux-file').textContent = linuxName;
+      document.getElementById('release-sync-status').textContent = `Rust ${tag}`;
+
+      document.getElementById('rust-win-cdn').href = `/releases/rust/${tag}/${winName}`;
+      document.getElementById('rust-win-gh').href = resolveMirrorUrl(winAsset, ghBase, tag, winName);
+      document.getElementById('rust-win-btn').textContent = winAsset?.size
+        ? `Tải ${tag} (${formatBytes(winAsset.size)})`
+        : `Tải ${tag}`;
+
+      document.getElementById('rust-linux-cdn').href = `/releases/rust/${tag}/${linuxName}`;
+      document.getElementById('rust-linux-gh').href = resolveMirrorUrl(linuxAsset, ghBase, tag, linuxName);
+      document.getElementById('rust-linux-btn').textContent = linuxAsset?.size
+        ? `Tải ${tag} (${formatBytes(linuxAsset.size)})`
+        : `Tải ${tag}`;
+
+      const shaHref = shaAsset ? `/releases/rust/${tag}/${shaAsset.name}` : active.html_url || ghBase;
+      document.getElementById('rust-win-sha').href = shaHref;
+      document.getElementById('rust-linux-sha').href = shaHref;
+    }
+
+    function renderPythonUI(pyReleases) {
+      if (!Array.isArray(pyReleases) || pyReleases.length === 0) return;
+      const pyActive = pyReleases.find((r) => !r.prerelease && Array.isArray(r.assets) && r.assets.length > 0) || pyReleases[0];
+      if (!pyActive) return;
+
+      const tag = pyActive.tag_name;
+      const ghBase = 'https://github.com/mahiru7229/mcw-launcher/releases';
+      const winAsset = findAsset(pyActive.assets, ['-windows-x64.zip']);
+      const linuxAsset = findAsset(pyActive.assets, ['-linux-x64.zip', '-linux-x64.tar.gz']);
+      const winName = winAsset?.name || `MCW-Launcher-${tag}-windows-x64.zip`;
+      const linuxName = linuxAsset?.name || `MCW-Launcher-${tag}-linux-x64.zip`;
+
+      document.getElementById('py-win-tag').textContent = `(${tag})`;
+      document.getElementById('py-linux-tag').textContent = `(${tag})`;
+      document.getElementById('py-win-file').textContent = `${winName}${winAsset?.size ? ' - ' + formatBytes(winAsset.size) : ''}`;
+      document.getElementById('py-linux-file').textContent = `${linuxName}${linuxAsset?.size ? ' - ' + formatBytes(linuxAsset.size) : ''}`;
+
+      document.getElementById('py-win-cdn').href = `/releases/${tag}/${winName}`;
+      document.getElementById('py-win-gh').href = resolveMirrorUrl(winAsset, ghBase, tag, winName);
+      document.getElementById('py-linux-cdn').href = `/releases/${tag}/${linuxName}`;
+      document.getElementById('py-linux-gh').href = resolveMirrorUrl(linuxAsset, ghBase, tag, linuxName);
+    }
+
+    async function checkHealth() {
+      const startTime = performance.now();
       try {
-        const cdnController = new AbortController();
-        const cdnTimeout = setTimeout(() => cdnController.abort(), 4500);
-        const res = await fetch('/releases/manifest.json', { signal: cdnController.signal });
-        clearTimeout(cdnTimeout);
+        const res = await fetch('/health');
+        const latency = Math.round(performance.now() - startTime);
         if (res.ok) {
           const data = await res.json();
-          const items = Array.isArray(data) ? data : (data.releases || data.active_releases || []);
-          for (const item of items) {
-            if (item && item.tag_name && !item.draft) {
-              mergedByTag.set(item.tag_name, item);
-            }
-          }
+          const colo = data.edge?.colo || 'Edge';
+          const city = data.edge?.city || '';
+          const location = [colo, city].filter(Boolean).join(' - ');
+          document.getElementById('node-colo').textContent = location || 'Cloudflare';
+          document.getElementById('node-latency').textContent = `${latency} ms`;
+          document.getElementById('edge-status-inline').textContent = `${colo} - ${latency}ms`;
         }
-      } catch (cdnErr) {
-        console.warn('[CDN] Cloudflare CDN release lookup failed:', cdnErr);
+      } catch (_) {
+        document.getElementById('edge-status-inline').textContent = 'Edge Online';
       }
+    }
 
-      // 2. Also query GitHub Releases API to guarantee latest Stable & Beta are merged
+    async function loadCatalog() {
+      let rustList = [];
+      let pyList = [];
+
       try {
-        const ghController = new AbortController();
-        const ghTimeout = setTimeout(() => ghController.abort(), 5000);
-        const res = await fetch('https://api.github.com/repos/mahiru7229/mcw-launcher/releases?per_page=15', {
-          headers: { 'Accept': 'application/vnd.github+json' },
-          signal: ghController.signal,
-        });
-        clearTimeout(ghTimeout);
+        const res = await fetch('/releases/catalog.json');
         if (res.ok) {
-          const ghReleases = await res.json();
-          if (Array.isArray(ghReleases)) {
-            for (const ghItem of ghReleases) {
-              if (ghItem && ghItem.tag_name && !ghItem.draft && Array.isArray(ghItem.assets) && ghItem.assets.length > 0) {
-                mergedByTag.set(ghItem.tag_name, ghItem);
-              }
-            }
+          const cat = await res.json();
+          rustList = cat?.editions?.rust?.releases || [];
+          pyList = cat?.editions?.python?.releases || [];
+        }
+      } catch (_) {}
+
+      if (rustList.length === 0) {
+        try {
+          const res = await fetch('/releases/rust/manifest.json');
+          if (res.ok) {
+            const data = await res.json();
+            rustList = data.releases || [];
           }
-        }
-      } catch (ghErr) {
-        console.warn('[GitHub] Could not load releases from GitHub:', ghErr);
+        } catch (_) {}
       }
 
-      const sortedReleases = Array.from(mergedByTag.values()).sort((a, b) =>
-        isNewer(a.tag_name, b.tag_name) ? -1 : isNewer(b.tag_name, a.tag_name) ? 1 : 0
-      );
-
-      if (sortedReleases.length > 0) {
-        stableRelease = sortedReleases.find(r => !r.prerelease) || sortedReleases[0];
-        const newestBeta = sortedReleases.find(r => r.prerelease) || null;
-        betaRelease = (newestBeta && (!stableRelease || isNewer(newestBeta.tag_name, stableRelease.tag_name)))
-          ? newestBeta
-          : null;
-        if (!betaRelease && currentChannel === 'beta') {
-          currentChannel = 'stable';
-        }
-        updateDownloadUI();
-      } else {
-        document.getElementById('release-sync-status').textContent = 'Sẵn sàng kết nối';
+      if (rustList.length > 0) {
+        const withAssets = rustList.filter((r) => Array.isArray(r.assets) && r.assets.length > 0);
+        const list = (withAssets.length > 0 ? withAssets : rustList).sort((a, b) =>
+          isNewer(a.tag_name, b.tag_name) ? -1 : 1
+        );
+        rustStable = list.find((r) => !r.prerelease) || null;
+        const newestPre = list.find((r) => r.prerelease) || null;
+        rustPre = (newestPre && (!rustStable || isNewer(newestPre.tag_name, rustStable.tag_name))) ? newestPre : null;
+        rustChannel = rustStable ? 'stable' : 'pre';
+        renderRustUI();
       }
+
+      if (pyList.length === 0) {
+        try {
+          const res = await fetch('/releases/manifest.json');
+          if (res.ok) {
+            const data = await res.json();
+            pyList = data.releases || [];
+          }
+        } catch (_) {}
+      }
+      renderPythonUI(pyList);
     }
 
     async function loadHotfixes() {
@@ -620,37 +542,23 @@
         if (!res.ok) return;
         const manifest = await res.json();
         const active = manifest.active_hotfixes || [];
-        const currentStableTag = stableRelease?.tag_name || 'v1.8.4';
         if (active.length === 0) {
-          document.getElementById('hotfix-title').textContent = 'Hệ Thống Ổn Định';
-          document.getElementById('hotfix-description').textContent = `Toàn bộ các bản sửa lỗi trước đây đã được tích hợp hoàn chỉnh vào bản phát hành chính thức ${currentStableTag}. Hiện không có bản vá nào cần áp dụng.`;
-          document.getElementById('hotfix-status').textContent = `✦ Trạng thái Manifest: ỔN ĐỊNH (${currentStableTag})`;
-          document.getElementById('hotfix-target').textContent = `Phiên bản chính thức: ${currentStableTag}`;
-          const dlBtn = document.getElementById('hotfix-download-btn');
-          if (dlBtn) dlBtn.style.display = 'none';
+          document.getElementById('hotfix-status').textContent = 'Hotfix channel: OK (integrated into main Python release)';
           return;
         }
-
         const latest = active[0];
-        document.getElementById('hotfix-title').textContent = `Bản Vá Hotfix ${latest.release_tag || ''}`;
-        document.getElementById('hotfix-description').textContent = latest.description || 'Bản vá vi mô khẩn cấp.';
-        document.getElementById('hotfix-status').textContent = `✦ Trạng thái Manifest: SẴN SÀNG (${latest.release_tag || 'Live'})`;
-        document.getElementById('hotfix-target').textContent = `Áp dụng cho bản: ${latest.base_version || '1.8.x'}`;
-        
+        document.getElementById('hotfix-status').textContent = `Hotfix ready: ${latest.release_tag || 'Live'}`;
+        document.getElementById('hotfix-target').textContent = `Target base: ${latest.base_version || '1.8.x'}`;
         const dlBtn = document.getElementById('hotfix-download-btn');
         if (latest.download_url && dlBtn) {
           dlBtn.style.display = '';
           dlBtn.href = latest.download_url;
-          const sizeKb = latest.size_bytes ? ` (${(latest.size_bytes / 1024).toFixed(1)} KB)` : '';
-          document.getElementById('hotfix-btn-text').textContent = `Tải patch ${latest.release_tag || ''}${sizeKb}`;
         }
-      } catch (e) {
-        console.warn('Could not load hotfix manifest:', e);
-      }
+      } catch (_) {}
     }
 
     checkHealth();
-    loadLatestRelease();
+    loadCatalog();
     loadHotfixes();
   </script>
 </body>

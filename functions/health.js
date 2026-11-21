@@ -9,7 +9,8 @@ export async function onRequest(context) {
   const data = {
     status: "online",
     service: "mcw-edge-cdn",
-    version: "1.8.7",
+    version: "2.0.0",
+    editions: ["rust", "python"],
     edge: {
       colo: request.cf?.colo || "DEV",
       city: request.cf?.city || "Local",

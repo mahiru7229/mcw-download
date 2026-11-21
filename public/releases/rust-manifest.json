@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "service": "mcw-releases-network",
+  "edition": "rust",
+  "repository": "mahiru7229/mcw-launcher-rust",
+  "updated_at": "2026-11-21T17:53:29Z",
+  "releases": [
+    {
+      "tag_name": "v1.0.0-rc.1",
+      "name": "MCW Launcher: Rust Edition v1.0.0-rc.1",
+      "notes": "First Release Candidate for MCW Launcher: Rust Edition 1.0.0 - inline Mod & Modpacks workspace, top-bar MCW logo & Back/Forward history navigation, animated startup splash screen, staged UI Scale apply control, universal MCW LAN Agent option across instance creation flows, First-Run Python migration card, and standalone transactional updater (mcw-updater).",
+      "html_url": "https://github.com/mahiru7229/mcw-launcher-rust/releases/tag/v1.0.0-rc.1",
+      "published_at": "2026-11-21T17:53:29Z",
+      "prerelease": true,
+      "draft": false,
+      "assets": [
+        {
+          "name": "mcw-launcher-windows-x64.zip",
+          "size": 10193004,
+          "browser_download_url": "https://mcw-download.pages.dev/releases/rust/v1.0.0-rc.1/mcw-launcher-windows-x64.zip",
+          "mirror_urls": [
+            "https://github.com/mahiru7229/mcw-launcher-rust/releases/download/v1.0.0-rc.1/mcw-launcher-windows-x64.zip"
+          ],
+          "sha256": "8a02bb9a19cf05898aa4bc222e4d3dd40e4cd2abd48e5e66089870cbbcc23593"
+        },
+        {
+          "name": "mcw-launcher-linux-x64.tar.gz",
+          "size": 13134698,
+          "browser_download_url": "https://mcw-download.pages.dev/releases/rust/v1.0.0-rc.1/mcw-launcher-linux-x64.tar.gz",
+          "mirror_urls": [
+            "https://github.com/mahiru7229/mcw-launcher-rust/releases/download/v1.0.0-rc.1/mcw-launcher-linux-x64.tar.gz"
+          ],
+          "sha256": "64b5d4988749046cd9995bea4ba6ba298df0abc1c8440c3091399aaad8e2f250"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 192,
+          "browser_download_url": "https://mcw-download.pages.dev/releases/rust/v1.0.0-rc.1/SHA256SUMS.txt",
+          "mirror_urls": [
+            "https://github.com/mahiru7229/mcw-launcher-rust/releases/download/v1.0.0-rc.1/SHA256SUMS.txt"
+          ],
+          "sha256": "08d7a5cc01745d68c298af04a1d217726ead9ce4d593519d839c95dc892f8344"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.13.2-beta.1",
+      "name": "MCW Launcher: Rust Edition v0.13.2-beta.1",
+      "notes": "Responsive Content Browser pill bar, Next/Previous pagination, screen-aware window sizing, pure black default canvas, 6-step First-Run Setup, 2-step Install Destination dialog, Java Runtimes OS window, and dynamic latest JDK lookup.",
+      "html_url": "https://github.com/mahiru7229/mcw-launcher-rust/releases/tag/v0.13.2-beta.1",
+      "published_at": "2026-11-21T05:53:11Z",
+      "prerelease": true,
+      "draft": false,
+      "assets": [
+        {
+          "name": "mcw-launcher-windows-x64.zip",
+          "size": 7867886,
+          "browser_download_url": "https://mcw-download.pages.dev/releases/rust/v0.13.2-beta.1/mcw-launcher-windows-x64.zip",
+          "mirror_urls": [
+            "https://github.com/mahiru7229/mcw-launcher-rust/releases/download/v0.13.2-beta.1/mcw-launcher-windows-x64.zip"
+          ],
+          "sha256": "bd5b33a9c004c9d5f5dc5bba47eb5808d0c56aa44af8ba86c1796d0d6fcebc53"
+        },
+        {
+          "name": "mcw-launcher-linux-x64.tar.gz",
+          "size": 9656179,
+          "browser_download_url": "https://mcw-download.pages.dev/releases/rust/v0.13.2-beta.1/mcw-launcher-linux-x64.tar.gz",
+          "mirror_urls": [
+            "https://github.com/mahiru7229/mcw-launcher-rust/releases/download/v0.13.2-beta.1/mcw-launcher-linux-x64.tar.gz"
+          ],
+          "sha256": "d56e0b62e0c3efc6398d575468ec0e54f13988e466ebb06ece6f38d8c86868b0"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 192,
+          "browser_download_url": "https://mcw-download.pages.dev/releases/rust/v0.13.2-beta.1/SHA256SUMS.txt",
+          "mirror_urls": [
+            "https://github.com/mahiru7229/mcw-launcher-rust/releases/download/v0.13.2-beta.1/SHA256SUMS.txt"
+          ],
+          "sha256": "a5db3dba102eaa9153af9473bec103a7beea9f5520afa4432b4359d9e38d36dc"
+        }
+      ]
+    }
+  ]
+}

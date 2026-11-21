@@ -1,49 +1,41 @@
-# MCW Edge CDN & Hotfix Proxy
+# MCW Edge CDN & Release Distribution Hub
 
-Hạ tầng phân phối tệp tải xuống tốc độ cao và cổng phân phối bản vá Hotfix khẩn cấp cho **MCW Launcher**, vận hành trên nền tảng **Cloudflare Pages & Edge Functions**.
-
----
-
-## 🚀 Tính Năng Chính
-1. **Edge Cache Proxy**:
-   - Tự động nạp và lưu bộ nhớ đệm (Cache 30 ngày) các tệp phát hành từ GitHub Releases tại các PoP Việt Nam (Hà Nội `HAN`, TP.HCM `SGN`).
-   - Hỗ trợ HTTP Range requests (`bytes=...`) cho các trình tăng tốc tải xuống (IDM, Free Download Manager) và tính năng tiếp tục tải khi đứt mạng (Resumable Download).
-2. **Kênh Hotfix Khẩn Cấp (v1.7+)**:
-   - Cung cấp manifest `manifest.json` định tuyến bản vá tức thì với TTL 60 giây.
-   - Cho phép launcher tự động cập nhật logic mà không cần người dùng tải lại bản `.exe` 80MB.
-3. **Chẩn Đoán Kết Nối Edge (`/health`)**:
-   - Giám sát trạng thái hoạt động, độ trễ và PoP Cloudflare theo thời gian thực.
+Hạ tầng phân phối tệp tải xuống tốc độ cao cho **MCW Launcher** trên nền tảng **Cloudflare Pages & Edge Functions**, ưu tiên **MCW Launcher: Rust Edition** (bản chính) và duy trì đầy đủ tương thích cho **MCW Launcher (Python)** cùng kênh Hotfix cũ.
 
 ---
 
-## 🛠️ Hướng Dẫn Triển Khai Lên Cloudflare Pages
+## Tính Năng Chính
+1. **Phân phối kép Rust Edition (Primary) & Python Legacy**:
+   - `GET /releases/catalog.json`: Trả về manifest hợp nhất giữa `editions.rust` (`mahiru7229/mcw-launcher-rust`) và `editions.python` (`mahiru7229/mcw-launcher`), đồng bộ tự động với GitHub Releases và fallback tĩnh an toàn.
+   - `GET /releases/rust/manifest.json` & `GET /releases/rust/:tag/:filename`: Kênh phân phối chính cho **MCW Launcher: Rust Edition**.
+   - `GET /releases/manifest.json` & `GET /releases/:tag/:filename`: Kênh tương thích ngược 100% cho **MCW Launcher Python** (`v1.8.x`).
+2. **Edge Cache Proxy**:
+   - Cache 30 ngày (`immutable`) tại Edge PoP cho các tệp release và hỗ trợ HTTP Range requests (`bytes=...`) để tăng tốc tải / resume download.
+3. **Kênh Hotfix Python (`/hotfixes/manifest.json`) & Health Check (`/health`)**:
+   - Giữ nguyên kênh hotfix vi mô cho Python 1.8.x và trạng thái PoP/latency thời gian thực tại `/health`.
 
-### Cách 1: Kết nối kho lưu trữ GitHub (Khuyến nghị)
-1. Đẩy mã nguồn thư mục này lên GitHub với tên repo: `mahiru7229/mcw-download`.
-2. Truy cập [Cloudflare Dashboard](https://dash.cloudflare.com) > **Workers & Pages** > **Create application** > **Pages** > **Connect to Git**.
-3. Chọn repo `mahiru7229/mcw-download`.
-4. Cấu hình cài đặt:
-   - **Project name**: `mcw-download` (Sẽ nhận domain miễn phí `https://mcw-download.pages.dev`)
-   - **Framework preset**: `None`
-   - **Build command**: *(để trống)*
-   - **Build output directory**: `public`
-5. Bấm **Save and Deploy**. Toàn bộ hệ thống tải CDN VN và Hotfix sẽ hoạt động ngay lập tức!
+---
 
-### Cách 2: Triển khai trực tiếp qua Wrangler CLI
+## Triển Khai Cloudflare Pages
+
 ```powershell
 # Chạy thử nghiệm local
 npx wrangler pages dev public
 
-# Triển khai trực tiếp
+# Deploy lên Cloudflare Pages
 npx wrangler pages deploy public --project-name=mcw-download
 ```
 
 ---
 
-## 📡 Danh Mục API Endpoints
+## Danh Mục API Endpoints
 
-| Tuyến Đường (Route) | Mục Đích |
+| Route | Mục đích |
 |---|---|
-| `GET /releases/:tag/:filename` | Tải file cài đặt/cập nhật qua Edge CDN VN |
-| `GET /hotfixes/manifest.json` | Nhận danh sách bản vá Hotfix khẩn cấp |
-| `GET /health` | Kiểm tra trạng thái PoP và độ trễ mạng |
+| `GET /releases/catalog.json` | Manifest hợp nhất cả 2 phiên bản Rust + Python |
+| `GET /releases/rust/manifest.json` | Manifest đồng bộ GitHub cho Rust Edition |
+| `GET /releases/rust/:tag/:filename` | Proxy & Edge Cache tệp release của Rust Edition |
+| `GET /releases/manifest.json` | Manifest cho Python Legacy (tương thích ngược) |
+| `GET /releases/:tag/:filename` | Proxy & Edge Cache tệp release của Python Legacy |
+| `GET /hotfixes/manifest.json` | Manifest bản vá hotfix cho Python 1.8.x |
+| `GET /health` | Kiểm tra trạng thái Node Cloudflare Edge và độ trễ |
