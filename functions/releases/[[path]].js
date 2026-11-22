@@ -8,7 +8,6 @@ const EDITIONS = {
     id: 'rust',
     repo: 'mahiru7229/mcw-launcher-rust',
     cdnPrefix: '/releases/rust',
-    staticPath: '/releases/rust-manifest.json',
     namePrefix: 'MCW Launcher: Rust Edition',
   },
   python: {
@@ -16,7 +15,6 @@ const EDITIONS = {
     repo: 'mahiru7229/mcw-launcher',
     coreRepo: 'mahiru7229/mcw-launcher-core',
     cdnPrefix: '/releases',
-    staticPath: '/releases/manifest.json',
     namePrefix: 'MCW Launcher',
   },
 };
@@ -46,8 +44,8 @@ function isNewer(tagA, tagB) {
   return pa.pre.localeCompare(pb.pre, undefined, { numeric: true }) > 0;
 }
 
-function extractSha256(asset, fallbackSha256) {
-  const raw = String(asset?.sha256 || asset?.digest || fallbackSha256 || '').trim().toLowerCase();
+function extractSha256(asset) {
+  const raw = String(asset?.sha256 || asset?.digest || '').trim().toLowerCase();
   if (raw.startsWith('sha256:') && raw.length === 71) {
     return raw.slice(7);
   }
@@ -57,17 +55,8 @@ function extractSha256(asset, fallbackSha256) {
   return undefined;
 }
 
-function normalizeGitHubRelease(release, origin, staticByTag, cfg) {
+function normalizeGitHubRelease(release, origin, cfg) {
   const tag = String(release?.tag_name || '').trim();
-  const staticEntry = staticByTag.get(tag);
-  const staticAssetSha = new Map();
-  if (staticEntry && Array.isArray(staticEntry.assets)) {
-    for (const a of staticEntry.assets) {
-      if (a?.name && a?.sha256) {
-        staticAssetSha.set(a.name, a.sha256);
-      }
-    }
-  }
 
   const assets = Array.isArray(release?.assets)
     ? release.assets
@@ -77,7 +66,7 @@ function normalizeGitHubRelease(release, origin, staticByTag, cfg) {
           const ghUrl =
             a.browser_download_url ||
             `https://github.com/${cfg.repo}/releases/download/${tag}/${encodeURIComponent(a.name)}`;
-          const sha256 = extractSha256(a, staticAssetSha.get(a.name));
+          const sha256 = extractSha256(a);
           const normalizedAsset = {
             name: a.name,
             size: Number(a.size || 0),
@@ -91,87 +80,133 @@ function normalizeGitHubRelease(release, origin, staticByTag, cfg) {
         })
     : [];
 
-  const bodyText = String(release?.body || release?.notes || staticEntry?.notes || '').trim();
+  const bodyText = String(release?.body || release?.notes || '').trim();
   const rawName = String(release?.name || '').trim();
   return {
     tag_name: tag,
-    name: rawName || staticEntry?.name || `${cfg.namePrefix} ${tag}`,
+    name: rawName || `${cfg.namePrefix} ${tag}`,
     notes: bodyText,
     body: bodyText,
     html_url: release?.html_url || `https://github.com/${cfg.repo}/releases/tag/${tag}`,
-    published_at: release?.published_at || staticEntry?.published_at || new Date().toISOString(),
+    published_at: release?.published_at || new Date().toISOString(),
     prerelease: Boolean(release?.prerelease),
     draft: Boolean(release?.draft),
     assets,
   };
 }
 
-async function fetchStaticJson(context, origin, path) {
-  try {
-    if (context.env?.ASSETS?.fetch) {
-      const assetRes = await context.env.ASSETS.fetch(new Request(new URL(path, origin).toString()));
-      if (assetRes && assetRes.status === 200) {
-        return await assetRes.json();
-      }
-    } else if (new URL(context.request.url).pathname === path) {
-      const nextRes = await context.next();
-      if (nextRes && nextRes.status === 200) {
-        return await nextRes.clone().json();
-      }
-    }
-  } catch (_) {
-    // Fallback cleanly when static asset lookup is unavailable
-  }
-  return null;
+function jsonErrorResponse(status, payload, request) {
+  return new Response(JSON.stringify(payload, null, 2), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'X-MCW-CDN-Cache': 'BYPASS',
+      'X-MCW-Edge-Colo': request.cf?.colo || 'UNKNOWN',
+    },
+  });
 }
 
 async function buildEditionReleases(context, origin, cfg) {
-  const staticData = await fetchStaticJson(context, origin, cfg.staticPath);
-  const staticReleases = Array.isArray(staticData?.releases)
-    ? staticData.releases.filter((r) => r && r.tag_name && !r.draft)
-    : [];
-  const staticByTag = new Map(staticReleases.map((r) => [r.tag_name, r]));
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-  const mergedByTag = new Map(staticByTag);
-  let manifestSource = 'static-fallback';
-
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4500);
-    const ghRes = await fetch(`https://api.github.com/repos/${cfg.repo}/releases?per_page=15`, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'User-Agent': USER_AGENT,
-      },
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
-
-    if (ghRes.ok) {
-      const ghList = await ghRes.json();
-      if (Array.isArray(ghList) && ghList.length > 0) {
-        for (const ghRelease of ghList) {
-          if (!ghRelease || ghRelease.draft || !ghRelease.tag_name) continue;
-          const normalized = normalizeGitHubRelease(ghRelease, origin, staticByTag, cfg);
-          if (normalized.assets.length > 0) {
-            mergedByTag.set(normalized.tag_name, normalized);
-          }
-        }
-        manifestSource = 'github-edge-sync';
-      }
-    }
-  } catch (_) {
-    // Keep staticReleases fallback when GitHub API is unreachable or rate-limited
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': USER_AGENT,
+  };
+  if (context.env?.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${context.env.GITHUB_TOKEN}`;
   }
 
-  const sortedReleases = Array.from(mergedByTag.values())
-    .filter((r) => r && r.tag_name && !r.draft)
-    .sort((a, b) => (isNewer(a.tag_name, b.tag_name) ? -1 : isNewer(b.tag_name, a.tag_name) ? 1 : 0));
+  let ghRes;
+  try {
+    ghRes = await fetch(`https://api.github.com/repos/${cfg.repo}/releases?per_page=15`, {
+      headers,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    const isAbort = err?.name === 'AbortError';
+    return {
+      ok: false,
+      status: isAbort ? 504 : 502,
+      error: isAbort
+        ? `GitHub API request timed out after 8000ms for ${cfg.repo}`
+        : `Network error contacting GitHub API for ${cfg.repo}: ${err?.message || 'Unknown error'}`,
+      repo: cfg.repo,
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  if (!ghRes.ok) {
+    let upstreamMessage = ghRes.statusText || '';
+    try {
+      const errBody = await ghRes.json();
+      if (errBody?.message) {
+        upstreamMessage = String(errBody.message);
+      }
+    } catch (_) {
+      // Ignore non-JSON error body
+    }
+    return {
+      ok: false,
+      status: ghRes.status,
+      error: `GitHub API HTTP ${ghRes.status}${upstreamMessage ? `: ${upstreamMessage}` : ''}`,
+      repo: cfg.repo,
+    };
+  }
+
+  let ghList;
+  try {
+    ghList = await ghRes.json();
+  } catch (err) {
+    return {
+      ok: false,
+      status: 502,
+      error: `Invalid JSON from GitHub API for ${cfg.repo}: ${err?.message || 'Parse error'}`,
+      repo: cfg.repo,
+    };
+  }
+
+  if (!Array.isArray(ghList)) {
+    return {
+      ok: false,
+      status: 502,
+      error: `GitHub API returned non-array payload for ${cfg.repo}`,
+      repo: cfg.repo,
+    };
+  }
+
+  const liveReleases = [];
+  for (const ghRelease of ghList) {
+    if (!ghRelease || ghRelease.draft || !ghRelease.tag_name) continue;
+    const normalized = normalizeGitHubRelease(ghRelease, origin, cfg);
+    if (normalized.assets.length > 0) {
+      liveReleases.push(normalized);
+    }
+  }
+
+  if (liveReleases.length === 0) {
+    return {
+      ok: false,
+      status: 502,
+      error: `No non-draft GitHub releases with downloadable assets found for ${cfg.repo}`,
+      repo: cfg.repo,
+    };
+  }
+
+  const sortedReleases = liveReleases.sort((a, b) =>
+    isNewer(a.tag_name, b.tag_name) ? -1 : isNewer(b.tag_name, a.tag_name) ? 1 : 0
+  );
 
   return {
+    ok: true,
     releases: sortedReleases,
-    manifestSource,
-    updatedAt: sortedReleases[0]?.published_at || staticData?.updated_at || new Date().toISOString(),
+    manifestSource: 'github-live-edge',
+    updatedAt: sortedReleases[0].published_at,
   };
 }
 
@@ -187,7 +222,7 @@ async function handleEditionManifest(context, cfg) {
 
   if (!forceRefresh && request.method === 'GET') {
     const cached = await cache.match(cacheKey);
-    if (cached) {
+    if (cached && cached.ok) {
       const hit = new Response(cached.body, cached);
       hit.headers.set('X-MCW-CDN-Cache', 'HIT');
       hit.headers.set('X-MCW-Edge-Colo', request.cf?.colo || 'UNKNOWN');
@@ -195,7 +230,21 @@ async function handleEditionManifest(context, cfg) {
     }
   }
 
-  const { releases, manifestSource, updatedAt } = await buildEditionReleases(context, origin, cfg);
+  const result = await buildEditionReleases(context, origin, cfg);
+  if (!result.ok) {
+    return jsonErrorResponse(
+      502,
+      {
+        error: result.error,
+        edition: cfg.id,
+        repository: cfg.repo,
+        upstream_status: result.status || null,
+      },
+      request
+    );
+  }
+
+  const { releases, manifestSource, updatedAt } = result;
 
   const payload = {
     schema_version: 1,
@@ -239,7 +288,7 @@ async function handleCatalogRequest(context) {
 
   if (!forceRefresh && request.method === 'GET') {
     const cached = await cache.match(cacheKey);
-    if (cached) {
+    if (cached && cached.ok) {
       const hit = new Response(cached.body, cached);
       hit.headers.set('X-MCW-CDN-Cache', 'HIT');
       hit.headers.set('X-MCW-Edge-Colo', request.cf?.colo || 'UNKNOWN');
@@ -247,35 +296,65 @@ async function handleCatalogRequest(context) {
     }
   }
 
-  const [rustData, pythonData] = await Promise.all([
+  const [rustResult, pythonResult] = await Promise.all([
     buildEditionReleases(context, origin, EDITIONS.rust),
     buildEditionReleases(context, origin, EDITIONS.python),
   ]);
+
+  if (!rustResult.ok) {
+    return jsonErrorResponse(
+      502,
+      {
+        error: 'Failed to fetch live releases from GitHub',
+        errors: {
+          rust: rustResult.error,
+          python: pythonResult.ok ? null : pythonResult.error,
+        },
+        upstream_status: {
+          rust: rustResult.status || null,
+          python: pythonResult.ok ? 200 : pythonResult.status || null,
+        },
+      },
+      request
+    );
+  }
 
   const payload = {
     schema_version: 2,
     service: 'mcw-releases-network',
     primary_edition: 'rust',
-    updated_at: rustData.updatedAt || pythonData.updatedAt || new Date().toISOString(),
+    updated_at: rustResult.updatedAt || (pythonResult.ok ? pythonResult.updatedAt : null) || new Date().toISOString(),
     editions: {
       rust: {
         repo: EDITIONS.rust.repo,
-        releases: rustData.releases,
+        releases: rustResult.releases,
       },
-      python: {
-        repo: EDITIONS.python.repo,
-        releases: pythonData.releases,
-      },
+      python: pythonResult.ok
+        ? {
+            repo: EDITIONS.python.repo,
+            releases: pythonResult.releases,
+          }
+        : {
+            repo: EDITIONS.python.repo,
+            releases: [],
+            error: pythonResult.error,
+          },
     },
   };
+
+  const cacheControl = pythonResult.ok
+    ? 'public, max-age=60, s-maxage=120, stale-while-revalidate=60'
+    : 'no-store, no-cache, must-revalidate';
 
   const headers = new Headers({
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=60',
+    'Cache-Control': cacheControl,
     'X-MCW-CDN-Cache': 'MISS',
-    'X-MCW-Manifest-Source': `${rustData.manifestSource}+${pythonData.manifestSource}`,
+    'X-MCW-Manifest-Source': pythonResult.ok
+      ? `${rustResult.manifestSource}+${pythonResult.manifestSource}`
+      : `${rustResult.manifestSource}+python-error`,
     'X-MCW-Edge-Colo': request.cf?.colo || 'UNKNOWN',
   });
 
@@ -284,7 +363,7 @@ async function handleCatalogRequest(context) {
     headers,
   });
 
-  if (request.method === 'GET' && (rustData.releases.length > 0 || pythonData.releases.length > 0)) {
+  if (request.method === 'GET' && rustResult.ok && pythonResult.ok) {
     context.waitUntil(cache.put(cacheKey, response.clone()));
   }
 
@@ -452,7 +531,12 @@ export async function onRequest(context) {
     return handleEditionManifest(context, EDITIONS.python);
   }
 
-  // Direct static JSON files in public/releases/ (e.g., /releases/rust-manifest.json)
+  // Legacy alias /releases/rust-manifest.json -> live Rust manifest sync
+  if (cleanSegments.length === 1 && cleanSegments[0].toLowerCase() === 'rust-manifest.json') {
+    return handleEditionManifest(context, EDITIONS.rust);
+  }
+
+  // Direct static JSON files in public/releases/ (excluding live-synced manifests above)
   if (cleanSegments.length === 1 && cleanSegments[0].endsWith('.json')) {
     const response = await next();
     if (response.status === 200) {
