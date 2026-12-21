@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "packVersion": "1.0.0",
+  "eventName": "The MCW '26: MC Championship SS1",
+  "subtitle": "Official Fabric 26.4.1 tournament client with MCC esports HUD mod.",
+  "updatedAt": "2026-12-21T21:45:00+07:00",
+  "instanceId": "mcc-championship",
+  "instanceName": "The MCW '26: MC Championship",
+  "minecraft": "26.4.1",
+  "fabricLoader": "0.20.1",
+  "javaMajor": 25,
+  "recommendedRamMb": 4096,
+  "mods": [
+    {
+      "id": "mcc_hud",
+      "name": "MC Championship HUD",
+      "description": "Custom esports HUD mod (Kill Feed, Kill Banner, Ace Race timing tower, Dodgebolt banner, sidebar & bars).",
+      "fileName": "mc-championship-hud-1.0.0.jar",
+      "version": "1.0.0",
+      "required": true,
+      "defaultEnabled": true,
+      "managedPrefix": "mc-championship-hud-",
+      "size": 73847,
+      "sha256": "a21596fe4218dc705cfd6f0af2d5dae7d648b64ac6f4cc205d2a4cf1a464bdfa",
+      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-hud-1.0.0.jar",
+      "mirrors": [
+        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-hud-1.0.0.jar"
+      ]
+    },
+    {
+      "id": "fabric-api",
+      "name": "Fabric API",
+      "description": "Required core Fabric library for Minecraft 26.4.1.",
+      "fileName": "",
+      "version": "0.170.0+26.4.1",
+      "required": true,
+      "defaultEnabled": true,
+      "managedPrefix": "fabric-api-",
+      "modrinthProject": "fabric-api"
+    },
+    {
+      "id": "sodium",
+      "name": "Sodium",
+      "description": "Optional rendering optimization mod for higher FPS during matches.",
+      "fileName": "",
+      "version": "",
+      "required": false,
+      "defaultEnabled": false,
+      "managedPrefix": "sodium-fabric-",
+      "modrinthProject": "sodium"
+    },
+    {
+      "id": "lithium",
+      "name": "Lithium",
+      "description": "Optional general-purpose physics and tick optimization mod.",
+      "fileName": "",
+      "version": "",
+      "required": false,
+      "defaultEnabled": false,
+      "managedPrefix": "lithium-fabric-",
+      "modrinthProject": "lithium"
+    }
+  ],
+  "resourcePacks": [
+    {
+      "id": "mcc_resource_pack",
+      "name": "MC Championship Resource Pack",
+      "description": "Custom HUD sprites (hearts, food, armor) bundled for The MCW '26.",
+      "fileName": "mc-championship-resource-pack.zip",
+      "version": "1.0.0",
+      "required": false,
+      "defaultEnabled": true,
+      "managedPrefix": "mc-championship-resource-pack",
+      "size": 6064,
+      "sha256": "78e8f261d1aa096659bc01f48ce1755a4306e26ac180c6d41864e01cdb922681",
+      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-resource-pack.zip",
+      "mirrors": [
+        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-resource-pack.zip"
+      ]
+    }
+  ],
+  "removedMods": [
+    "mc-championship-hud-0."
+  ],
+  "removedResourcePacks": [],
+  "defaultConfigs": [
+    {
+      "path": "config/mcc_hud.json",
+      "overwrite": false,
+      "content": {
+        "enabled": true,
+        "customBarsEnabled": true,
+        "killFeedEnabled": true,
+        "killBannerEnabled": true,
+        "gameBadgeEnabled": true,
+        "topBannerEnabled": true,
+        "sidebarEnabled": true
+      }
+    }
+  ],
+  "clientOnlyHints": {
+    "keyToggleHud": "H",
+    "vanillaCompatible": true,
+    "notes": "Server IP is provided separately for each match; enter it in Minecraft Multiplayer."
+  }
+}

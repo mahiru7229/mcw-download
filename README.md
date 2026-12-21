@@ -38,4 +38,6 @@ npx wrangler pages deploy public --project-name=mcw-download
 | `GET /releases/manifest.json` | Manifest cho Python Legacy (tương thích ngược) |
 | `GET /releases/:tag/:filename` | Proxy & Edge Cache tệp release của Python Legacy |
 | `GET /hotfixes/manifest.json` | Manifest bản vá hotfix cho Python 1.8.x |
+| `GET /tournament/manifest.json` | Manifest chính thức cho tab **Tournament** (MC Championship) |
+| `GET /tournament/files/:filename` | Tệp mod / resource pack giải đấu (cache 30 ngày `immutable`) |
 | `GET /health` | Kiểm tra trạng thái Node Cloudflare Edge và độ trễ |
