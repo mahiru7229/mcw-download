@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "packVersion": "2.0.0",
+  "packVersion": "2.0.1",
   "eventName": "The MCW '26: MC Championship SS1",
   "subtitle": "Official Fabric 26.4.1 tournament client with MCC esports HUD mod.",
-  "updatedAt": "2026-12-23T21:40:00+07:00",
+  "updatedAt": "2026-12-23T22:14:00+07:00",
   "instanceId": "mcc-championship",
   "instanceName": "The MCW '26: MC Championship",
   "minecraft": "26.4.1",
@@ -15,16 +15,16 @@
       "id": "mcc_hud",
       "name": "MC Championship HUD",
       "description": "Custom esports HUD mod (Kill Feed, Kill Banner, Ace Race timing tower, Dodgebolt banner, sidebar & bars).",
-      "fileName": "mc-championship-hud-2.0.0.jar",
-      "version": "2.0.0",
+      "fileName": "mc-championship-hud-2.0.1.jar",
+      "version": "2.0.1",
       "required": true,
       "defaultEnabled": true,
       "managedPrefix": "mc-championship-hud-",
-      "size": 101777,
-      "sha256": "09143dc18f2a4e442d5f584afd4b771e30c9cbf6834bcaf6bee9c521f3583794",
-      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-hud-2.0.0.jar",
+      "size": 102468,
+      "sha256": "c23f9f3a32deb5f6411b9900b42dcb38bf237ee33f7d364ebc8e6f440721e557",
+      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-hud-2.0.1.jar",
       "mirrors": [
-        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-hud-2.0.0.jar"
+        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-hud-2.0.1.jar"
       ]
     },
     {
