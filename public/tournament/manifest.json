@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "packVersion": "2.0.2+rp3.0.1",
+  "packVersion": "2.0.4+rp3.0.2",
   "eventName": "The MCW '26: MC Championship SS1",
   "subtitle": "Official Fabric 26.4.1 tournament client with MCC esports HUD mod.",
-  "updatedAt": "2026-12-24T20:35:00+07:00",
+  "updatedAt": "2026-12-24T22:56:00+07:00",
   "instanceId": "mcc-championship",
   "instanceName": "The MCW '26: MC Championship",
   "minecraft": "26.4.1",
@@ -15,16 +15,16 @@
       "id": "mcc_hud",
       "name": "MC Championship HUD",
       "description": "Custom esports HUD mod (Kill Feed, Kill Banner, Ace Race timing tower, Dodgebolt banner, sidebar & bars).",
-      "fileName": "mc-championship-hud-2.0.2.jar",
-      "version": "2.0.2",
+      "fileName": "mc-championship-hud-2.0.4.jar",
+      "version": "2.0.4",
       "required": true,
       "defaultEnabled": true,
       "managedPrefix": "mc-championship-hud-",
-      "size": 102739,
-      "sha256": "876f65d8e0c29f72011e8c3f786c2a038c454b2dcf8a9d2fc1b0985e43c01917",
-      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-hud-2.0.2.jar",
+      "size": 103734,
+      "sha256": "34513e36b9e3b703ef41e32847183787c55c547ddcae7691bdc7f0cf666ff03b",
+      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-hud-2.0.4.jar",
       "mirrors": [
-        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-hud-2.0.2.jar"
+        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-hud-2.0.4.jar"
       ]
     },
     {
@@ -66,18 +66,18 @@
       "id": "mcc_resource_pack",
       "name": "MC Championship Resource Pack",
       "description": "MC Championship v3.0 Resource Pack: 13 HUD sprites, 62 custom SFX, and 29 Custom Item Models (P1).",
-      "fileName": "mc-championship-resource-pack-3.0.1.zip",
-      "version": "3.0.1",
+      "fileName": "mc-championship-resource-pack-3.0.2.zip",
+      "version": "3.0.2",
       "required": false,
       "defaultEnabled": true,
       "managedPrefix": "mc-championship-resource-pack",
-      "size": 667295,
-      "sha256": "e6f528b8ffb286fb289ed6c1cc401506f78321709d5b10d8e3201c2525eee0d0",
-      "sha1": "d18f00bfa86cdf70b8af267566565a5b8544b459",
-      "resourcePackId": "8e9f84a0-0b85-5d38-9429-ce3c7e5d4d3a",
-      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-resource-pack-3.0.1.zip",
+      "size": 667296,
+      "sha256": "a6dcb0e7152a8fc2200be9100c15a724e84f6c0afd88291cdb553c83b24742bc",
+      "sha1": "0a8e9b9c61c3508f38360881b357b3e3e97930c3",
+      "resourcePackId": "cf7ff46d-500a-5d1b-ae79-123ee4f761b3",
+      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-resource-pack-3.0.2.zip",
       "mirrors": [
-        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-resource-pack-3.0.1.zip"
+        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-resource-pack-3.0.2.zip"
       ]
     }
   ],
@@ -100,7 +100,6 @@
         "playerMode": "DEFAULT",
         "observerMode": "OVERVIEW",
         "observerLeftOpen": true,
-        "observerRightOpen": true,
         "reduceMotion": false,
         "focusedTeam": "",
         "focusedPlayer": ""
