@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "packVersion": "2.1.0+rp3.0.2",
+  "packVersion": "2.1.0+rp3.0.3",
   "eventName": "The MCW '26: MC Championship SS1",
   "subtitle": "Official Fabric 26.4.1 tournament client with MCC esports HUD mod.",
-  "updatedAt": "2026-12-25T10:25:00+07:00",
+  "updatedAt": "2026-12-25T11:35:00+07:00",
   "instanceId": "mcc-championship",
   "instanceName": "The MCW '26: MC Championship",
   "minecraft": "26.4.1",
@@ -66,18 +66,18 @@
       "id": "mcc_resource_pack",
       "name": "MC Championship Resource Pack",
       "description": "MC Championship v3.0 Resource Pack: 13 HUD sprites, 62 custom SFX, and 29 Custom Item Models (P1).",
-      "fileName": "mc-championship-resource-pack-3.0.2.zip",
-      "version": "3.0.2",
+      "fileName": "mc-championship-resource-pack-3.0.3.zip",
+      "version": "3.0.3",
       "required": false,
       "defaultEnabled": true,
       "managedPrefix": "mc-championship-resource-pack",
-      "size": 667296,
-      "sha256": "a6dcb0e7152a8fc2200be9100c15a724e84f6c0afd88291cdb553c83b24742bc",
-      "sha1": "0a8e9b9c61c3508f38360881b357b3e3e97930c3",
-      "resourcePackId": "cf7ff46d-500a-5d1b-ae79-123ee4f761b3",
-      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-resource-pack-3.0.2.zip",
+      "size": 667291,
+      "sha256": "43eea848e0618da144b59660d3278610c0afa16c2b64de90234aae094114b51e",
+      "sha1": "53d77a039686c4cb45a432ce7de3215f6496d999",
+      "resourcePackId": "dc795964-2dc9-5837-b5cd-c85f6a92ad36",
+      "url": "https://mcw-download.pages.dev/tournament/files/mc-championship-resource-pack-3.0.3.zip",
       "mirrors": [
-        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-resource-pack-3.0.2.zip"
+        "https://raw.githubusercontent.com/mahiru7229/mcw-download/main/public/tournament/files/mc-championship-resource-pack-3.0.3.zip"
       ]
     }
   ],
